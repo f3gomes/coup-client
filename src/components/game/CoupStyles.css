@@ -1,158 +1,378 @@
+.GameContainer {
+  display: grid;
+  grid-template-areas:
+    "header header header"
+    "players stage log";
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  grid-template-rows: auto 1fr;
+  gap: 1.25rem;
+  max-width: 1400px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+.GameHeader {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.GameHeader > :last-child {
+  justify-self: end;
+}
+
 .PlayerInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
   text-align: left;
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  border: 2px solid #707070;
-  border-radius: 5px;
-  line-height: 40%;
-  width: 6.4rem;
-  padding-left: 10px;
-  padding-right: 20px;
-  background-color: #f2f2f2;
+}
+
+.PlayerInfo p,
+.CurrentPlayer p {
+  margin: 0;
 }
 
 .PlayerInfo > p:first-child {
-  font-weight: bold;
-}
-
-.MomentEvent {
   font-size: 1.2rem;
+  font-weight: 800;
 }
 
-.Rules,
-.CheatSheet {
-  cursor: pointer;
+.PlayerInfo > p + p {
+  color: var(--coin);
+  font-weight: 700;
+}
+
+.CurrentPlayer {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.CurrentPlayer .is-you {
+  color: var(--coin);
+}
+
+.PlayerBoardContainer {
+  grid-area: players;
+  align-self: start;
+}
+
+.GameStage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.card-container {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+/* Event log */
+.EventLogContainer {
+  grid-area: log;
+  align-self: start;
+  padding: 1rem;
   text-align: left;
+}
+
+.EventLogTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+.EventLogBody {
+  height: min(24rem, 55vh);
+  overflow-y: auto;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.EventLogBody p {
+  margin: 0;
+  padding: 0.35rem 0;
+  overflow-wrap: anywhere;
+}
+
+.EventLogBody p + p {
+  border-top: 1px solid var(--parchment-deep);
+}
+
+/* Darkened because some player colors are too light for the parchment */
+.PlayerName {
+  color: color-mix(in oklab, var(--player-color) 60%, black);
+}
+
+.new {
+  animation: fadeIn 600ms ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Decisions */
+.DecisionsSection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(100%, 44rem);
+}
+
+.DecisionsSection > p,
+.DecisionsSection > div {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.DecisionsSection p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.DecisionsSection .DecisionTitle {
+  margin-bottom: 0.25rem;
+}
+
+.DecisionError:empty {
+  display: none;
+}
+
+.DecisionsSection .DecisionError {
+  margin-top: 0.9rem;
+  color: var(--coin);
+  font-weight: 700;
+}
+
+.ActionGroups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ActionGrid {
+  flex-basis: 100%;
+}
+
+.ActionGrid,
+.CardChoices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.CardChoices {
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.ActionButton {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 9.5rem;
+  min-height: 54px;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--role, var(--parchment));
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 3px 0 color-mix(in oklab, var(--role, var(--parchment-deep)) 70%, black);
+}
+
+.ActionButton:not([class*="role-"]) {
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--parchment-deep);
+}
+
+.ActionButton:hover {
+  filter: brightness(1.12);
+}
+
+.ActionButton:not([class*="role-"]):hover {
+  background: #fffaf0;
+  filter: none;
+}
+
+.ActionButton:active {
+  transform: translateY(2px);
+}
+
+.ActionButton small {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.ActionButton .tooltip-text {
   position: absolute;
-  left: 10px;
-  top: 80px;
-  border-radius: 5px;
-  line-height: 40%;
-  width: fit-content;
-  padding-left: 5px;
-  padding-right: 5px;
-  background-color: #f2f2f2;
-  display: flex;
-  align-items: center;
-  width: 6.3rem;
-
-  display: flex;
-  justify-content: center;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 5;
+  width: 170px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--parchment);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 150ms;
+  visibility: hidden;
 }
 
-.HomeRules {
-  cursor: pointer;
-  border-radius: 5px;
-  width: fit-content;
-  width: 6.8rem;
-  background-color: #f2f2f2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
+.ActionButton .tooltip-text::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 6px solid transparent;
+  border-top-color: var(--ink);
+  transform: translateX(-50%);
 }
 
-.CheatSheet {
-  top: 110px;
+/* Characters are on the last row: below them the tooltip covers nothing */
+.ActionGrid:not(.ActionGrid--general) .tooltip-text {
+  top: calc(100% + 10px);
+  bottom: auto;
 }
 
+.ActionGrid:not(.ActionGrid--general) .tooltip-text::after {
+  top: auto;
+  bottom: 100%;
+  border-color: transparent transparent var(--ink);
+}
+
+.ActionButton:focus-visible .tooltip-text {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* On touch screens the hover would stay on after the tap */
+@media (hover: hover) {
+  .ActionButton:hover .tooltip-text {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.TargetButton {
+  background: color-mix(in oklab, var(--player-color) 75%, black);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--player-color) 50%, black);
+}
+
+.RoleButton {
+  background: var(--role);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 3px 0 color-mix(in oklab, var(--role) 70%, black);
+}
+
+.Winner {
+  margin: 0;
+  color: var(--coin);
+  font-size: 3rem;
+}
+
+.DisconnectedMessage {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  padding: 2rem;
+}
+
+@media (max-width: 900px) {
+  .GameContainer {
+    grid-template-areas:
+      "header"
+      "players"
+      "stage"
+      "log";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+    padding: 0.75rem;
+  }
+
+  .PlayerBoardContainer {
+    align-self: auto;
+  }
+
+  .EventLogBody {
+    height: 11rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .GameHeader {
+    gap: 0.5rem;
+  }
+
+  .CurrentPlayer {
+    font-size: 1.5rem;
+  }
+
+  .ActionButton {
+    width: calc(50% - 0.375rem);
+  }
+
+  .ActionGrid--general .ActionButton {
+    width: calc((100% - 1.5rem) / 3);
+    padding: 0.4rem 0.2rem;
+    font-size: 0.875rem;
+  }
+
+  .ActionGrid--general .ActionButton:first-child .tooltip-text {
+    left: 0;
+    transform: none;
+  }
+
+  .ActionGrid--general .ActionButton:last-child .tooltip-text {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+
+  .ActionGrid--general .tooltip-text::after {
+    display: none;
+  }
+}
+
+/* CheatSheetModal */
 .CheatSheetModal {
-  outline: none;
   position: absolute;
-  top: 100px;
-  left: 5px;
-  right: 5px;
-  padding-top: 10px;
-  padding-left: 5px;
-  padding-right: 5px;
-  background-color: #ffffff;
+  inset: 100px 5px auto;
+  padding: 10px 5px 0;
+  background: var(--parchment);
+  outline: none;
 }
 
 .CheatSheetContainer img {
-  margin-top: 5px;
   width: 100%;
-  height: auto;
-}
-
-.Rules {
-  width: 7.8rem;
-}
-
-.Rules p,
-.HomeRules p,
-.CheatSheet p {
-  font-size: 12px;
-  margin: 8px;
-  margin-left: 0px;
-  margin-right: 2px;
-  display: inline-block;
-}
-
-.RulesContent h1,
-h3 {
-  line-height: 5px;
-}
-
-.RulesContent h2 {
-  margin-top: 20px;
-  margin-bottom: 10px;
-}
-
-.RulesContent h3 {
-  text-decoration: underline;
-}
-
-.RulesContainer {
-  overflow: hidden;
-}
-
-.RulesContent {
-  overflow-y: hidden;
-}
-
-.InfoIcon {
-  display: inline-block;
-}
-
-.CloseModalButton {
-  top: 10px;
-  left: 10px;
-  padding: 0.4rem;
-  background-color: #ffffff;
-  border: 1px solid black;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-  position: absolute;
-}
-
-.CloseModalButton:hover {
-  background-color: #2b2b2b;
-  color: white;
-  transition-property: all;
-  transition-delay: 100ms;
-}
-
-.cls-1,
-.cls-4 {
-  fill: none;
-}
-
-.cls-1 {
-  stroke: #2c2c2c;
-}
-
-.cls-2 {
-  fill: #2c2c2c;
-  font-size: 16px;
-  font-family: MalayalamSangamMN, Malayalam Sangam MN;
-}
-
-.cls-3 {
-  stroke: none;
+  margin-top: 5px;
 }
 
 .cls-5,
@@ -167,298 +387,8 @@ h3 {
 .cls-6 {
   fill: #767676;
   font-size: 16px;
-  font-family: MalayalamSangamMN, Malayalam Sangam MN;
 }
 
 .cls-7 {
   stroke: none;
-}
-
-.InfluenceSection {
-  display: flex;
-  justify-content: center;
-  border-radius: 5px;
-  height: 27rem;
-}
-
-.InfluenceSection p {
-  text-align: center;
-}
-
-.InfluenceSection h3 {
-  text-align: center;
-}
-
-.card-container {
-  display: flex;
-  flex-direction: row;
-  gap: 0.2rem;
-}
-
-.InfluenceUnitContainer {
-  width: 220px;
-  text-align: center;
-  display: inline-block;
-  cursor: pointer;
-}
-
-.InfluenceUnitContainerHide {
-  height: 367px;
-  width: 220px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #e2e8f0;
-  cursor: pointer;
-}
-
-.PlayerBoardContainer {
-  position: absolute;
-  left: 0;
-  top: 7rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.CurrentPlayer {
-  text-align: right;
-  position: absolute;
-  right: 15px;
-  top: 5px;
-  font-weight: 500;
-  font-size: 1.2rem;
-}
-
-.EventLogContainer {
-  border-right: 2px solid #707070;
-  padding-right: 5px;
-  padding-left: 5px;
-  position: absolute;
-  font-size: 12px;
-  right: 15px;
-  top: 60px;
-  text-align: right;
-  line-height: 40%;
-}
-
-.EventLogBody {
-  overflow-y: scroll;
-  height: 9vh;
-  padding-right: 3px;
-}
-
-.EventLogTitle {
-  margin: 0;
-  margin-bottom: 5px;
-}
-
-.bold {
-  font-weight: bold;
-}
-
-.new {
-  animation: fadeIn ease 1s;
-  -webkit-animation: fadeIn ease 1s;
-  -moz-animation: fadeIn ease 1s;
-  -o-animation: fadeIn ease 1s;
-  -ms-animation: fadeIn ease 1s;
-}
-
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@-moz-keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@-webkit-keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@-o-keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@-ms-keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.GameContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.circle {
-  height: 30px;
-  width: 30px;
-  background-color: #bbb;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.DecisionsSection {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.DecisionsSection > div {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.DecisionButtonsContainer > div {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  flex-direction: row;
-}
-
-.DecisionsSection button {
-  min-width: 100px;
-  width: 120px;
-  height: 40px;
-  border-radius: 5px;
-  font-family: "Muli", sans-serif;
-  background-color: #8a8585;
-  border: none;
-  color: white;
-  margin: 6px;
-  margin-bottom: 0px;
-  font-size: 12px;
-
-  display: flex !important;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-}
-
-.DecisionsSection button:hover {
-  transform: scale(1.05);
-  transition-property: all;
-  transition-duration: 300ms;
-}
-
-#captain {
-  background-color: #80c6e5;
-}
-
-#duke {
-  background-color: #d55dc7;
-}
-
-#assassin {
-  background-color: #2b2b2b;
-}
-
-#contessa {
-  background-color: #e35646;
-}
-
-#ambassador {
-  background-color: #b4ca1f;
-}
-
-#captain-color {
-  color: #80c6e5;
-}
-
-#duke-color {
-  color: #d55dc7;
-}
-
-#assassin-color {
-  color: #2b2b2b;
-}
-
-#contessa-color {
-  color: #e35646;
-}
-
-#ambassador-color {
-  color: #b4ca1f;
-}
-
-.DecisionTitle {
-  margin-left: 22px;
-}
-
-@media (max-width: 412px) {
-  .DecisionButtonsContainer > div {
-    flex-direction: column;
-  }
-
-  .DecisionButtonsContainer > div > button {
-    width: 14rem;
-    font-size: 0.9rem;
-  }
-
-  .InfluenceSection {
-    height: 18rem;
-  }
-
-  .InfluenceSection > div {
-    position: absolute;
-    font-size: 0.8rem;
-    left: 2rem;
-    width: 6rem;
-  }
-
-  .InfluenceSection > div > div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .InfluenceUnitContainer {
-    display: flex;
-    align-items: center;
-    gap: 0.1rem;
-    margin-top: -1rem;
-  }
-
-  .InfluenceUnitContainer > span {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .InfluenceUnitContainer {
-    display: flex;
-    justify-content: center;
-  }
-
-  .PlayerInfo {
-    display: none;
-  }
 }

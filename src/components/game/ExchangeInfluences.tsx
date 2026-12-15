@@ -1,6 +1,6 @@
 import { Component } from "react";
-import { influencesBR } from "../../utils/translate";
 import shuffle from "../../assets/sounds/shuffle.mp3";
+import InfluenceCard from "../InfluenceCard";
 import type { GameSocket, Influence } from "../../types";
 
 interface ExchangeInfluencesProps {
@@ -50,16 +50,19 @@ export default class ExchangeInfluences extends Component<
   render() {
     const influences = this.state.influences.map((x, index) => {
       return (
-        <button key={index} onClick={() => this.selectInfluence(index)}>
-          {influencesBR[x]}
-        </button>
+        <InfluenceCard
+          key={index}
+          influence={x}
+          small
+          onClick={() => this.selectInfluence(index)}
+        />
       );
     });
 
     return (
       <div>
         <p className="DecisionTitle">Escolha as cartas para manter</p>
-        {influences}
+        <div className="CardChoices">{influences}</div>
       </div>
     );
   }

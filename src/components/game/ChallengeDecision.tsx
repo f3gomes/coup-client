@@ -65,7 +65,9 @@ export default class ChallengeDecision extends Component<ChallengeDecisionProps>
           this.props.action.source,
           this.props.action.target
         )}
-        <button onClick={() => this.challenge()}>Contestar</button>
+        <button className="btn" onClick={() => this.challenge()}>
+          Contestar
+        </button>
       </>
     );
   }

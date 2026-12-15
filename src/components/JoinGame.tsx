@@ -1,6 +1,7 @@
 import { Component } from "react";
 import { flushSync } from "react-dom";
 import axios from "axios";
+import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
 import Coup from "./game/Coup";
 import type { GameSocket, PartyMember } from "../types";
@@ -155,12 +156,12 @@ export default class JoinGame extends Component<{}, JoinGameState> {
     let joinReady = null;
     let ready = null;
     if (this.state.isError) {
-      error = <b>{this.state.errorMsg}</b>;
+      error = <b className="formError">{this.state.errorMsg}</b>;
     }
     if (this.state.isInRoom) {
       joinReady = (
         <button
-          className="joinButton"
+          className="btn"
           onClick={this.reportReady}
           disabled={this.state.isReady}
         >
@@ -170,7 +171,7 @@ export default class JoinGame extends Component<{}, JoinGameState> {
     } else {
       joinReady = (
         <button
-          className="joinButton hover"
+          className="btn"
           onClick={this.attemptJoinParty}
           disabled={this.state.isLoading}
         >
@@ -184,63 +185,64 @@ export default class JoinGame extends Component<{}, JoinGameState> {
     }
 
     return (
-      <div className="joinGameContainer">
-        <input
-          name="nick"
-          type="text"
-          placeholder="Nick"
-          value={this.state.name}
-          disabled={this.state.isLoading}
-          onChange={(e) => {
-            if (e.target.value.length <= 8) {
-              this.setState({
-                errorMsg: "",
-                isError: false,
-              });
-              this.onNameChange(e.target.value);
-            } else {
-              this.setState({
-                errorMsg: "O nome deve ter menos que 9 caracteres",
-                isError: true,
-              });
-            }
-          }}
-        />
-        <input
-          name="room"
-          type="text"
-          placeholder="Sala"
-          value={this.state.roomCode}
-          disabled={this.state.isLoading}
-          onChange={(e) => this.onCodeChange(e.target.value)}
-        />
+      <div className="lobbyPage">
+        <main className="joinGameContainer panel">
+          <h1>Entrar em um jogo</h1>
+          <input
+            name="nick"
+            type="text"
+            placeholder="Nick"
+            value={this.state.name}
+            disabled={this.state.isLoading}
+            onChange={(e) => {
+              if (e.target.value.length <= 8) {
+                this.setState({
+                  errorMsg: "",
+                  isError: false,
+                });
+                this.onNameChange(e.target.value);
+              } else {
+                this.setState({
+                  errorMsg: "O nome deve ter menos que 9 caracteres",
+                  isError: true,
+                });
+              }
+            }}
+          />
+          <input
+            name="room"
+            type="text"
+            placeholder="Sala"
+            value={this.state.roomCode}
+            disabled={this.state.isLoading}
+            onChange={(e) => this.onCodeChange(e.target.value)}
+          />
 
-        {joinReady}
-        {ready}
-        {error}
-        <div className="readyUnitContainer">
-          {this.state.players.map((item, index) => {
-            let ready = null;
-            let readyUnitColor = "#E46258";
-            if (item.isReady) {
-              ready = <b>Pronto!</b>;
-              readyUnitColor = "#73C373";
-            } else {
-              ready = <b>Aguardando...</b>;
-            }
-            return (
-              <div
-                className="readyUnit"
-                style={{ backgroundColor: readyUnitColor }}
-                key={index}
-              >
-                <p>
-                  {index + 1}. {item.name} {ready}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+          {joinReady}
+          {ready}
+          {error}
+          <div className="readyUnitContainer">
+            {this.state.players.map((item, index) => {
+              let ready = null;
+              if (item.isReady) {
+                ready = <b>Pronto!</b>;
+              } else {
+                ready = <b>Aguardando...</b>;
+              }
+              return (
+                <div
+                  className={`readyUnit ${item.isReady ? "is-ready" : ""}`}
+                  key={index}
+                >
+                  <p>
+                    {index + 1}. {item.name} {ready}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </main>
+        <Link to="/">Voltar ao início</Link>
       </div>
     );
   }

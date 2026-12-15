@@ -36,7 +36,9 @@ export default class BlockChallengeDecision extends Component<BlockChallengeDeci
           de {this.props.prevAction.source} como{" "}
           <strong>{influencesBR[this.props.counterAction.claim]}</strong>
         </p>
-        <button onClick={() => this.challenge()}>Contestar</button>
+        <button className="btn" onClick={() => this.challenge()}>
+          Contestar
+        </button>
       </>
     );
   }

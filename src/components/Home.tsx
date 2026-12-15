@@ -1,78 +1,85 @@
-import { Component } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import cover from "../assets/cover.png";
+import type { Influence } from "../types";
+import InfluenceCard from "./InfluenceCard";
 import RulesModal from "./RulesModal";
 
-export default class Home extends Component {
-  render() {
-    return (
-      <>
+const cards: Influence[] = [
+  "captain",
+  "ambassador",
+  "duke",
+  "contessa",
+  "assassin",
+];
+
+export default function Home() {
+  return (
+    <div className="homePage">
+      <a
+        target="_blank"
+        rel="noreferrer"
+        className="btnStartServer"
+        href="https://coup-server-fych.onrender.com"
+      >
+        Iniciar Servidor
+      </a>
+
+      <main className="homeContainer">
+        <div className="cardFan" aria-hidden="true">
+          {cards.map((influence, index) => (
+            <div key={influence} style={{ "--i": index } as CSSProperties}>
+              <InfluenceCard influence={influence} />
+            </div>
+          ))}
+        </div>
+        <h1>Bem-vindo ao Coup</h1>
+        <p>Um jogo de dedução e engano</p>
+        <div className="homeActions">
+          <Link className="btn" to="/create">
+            Criar Jogo
+          </Link>
+          <Link className="joinBtn btn btn-light" to="/join">
+            Entrar
+          </Link>
+          <RulesModal />
+        </div>
+      </main>
+
+      <footer className="footer">
         <a
+          className="boardGameLink"
           target="_blank"
           rel="noreferrer"
-          className="btnStartServer hover"
-          href="https://coup-server-fych.onrender.com"
+          href="https://www.amazon.com.br/Mandala-Jogos-MDL0000-Coup-Branco/dp/B07F4G4LJK"
         >
-          Iniciar Servidor
+          <img src={cover} alt="" className="coverImg" />
+          Jogo de tabuleiro
         </a>
-
-        <div className="homeContainer">
-          <h1>Bem-vindo ao Coup</h1>
-          <p>Um jogo de dedução e engano</p>
+        <span>
+          Feito por{" "}
           <a
+            href="https://github.com/cheneth"
             target="_blank"
-            rel="noreferrer"
-            href="https://www.amazon.com.br/Mandala-Jogos-MDL0000-Coup-Branco/dp/B07F4G4LJK"
+            rel="noopener noreferrer"
           >
-            <img src={cover} alt="Card box" className="coverImg" />
+            Ethan Chen
           </a>
-          <div className="input-group-btn">
-            <Link className="createBtn hover" to="/create">
-              Criar Jogo
-            </Link>
-          </div>
-          <div className="input-group-btn">
-            <Link className="joinBtn hover" to="/join">
-              Entrar
-            </Link>
-          </div>
-          <div>
-            <div className="homeModalContainer">
-              <RulesModal home={true} />
-            </div>
-          </div>
-        </div>
-        <div className="footer">
-          <div>
-            Feito por{" "}
-            <a
-              className="website-link"
-              href="https://github.com/cheneth"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ethan Chen
-            </a>
-          </div>
-
-          <span>
-            Traduzido por{" "}
-            <a
-              className="website-link"
-              href="https://github.com/fomes"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Felipe Gomes
-            </a>
-            <b> Google Tradutor</b>
-          </span>
-
-          <div>
-            <p className="version-number">Beta v1.9</p>
-          </div>
-        </div>
-      </>
-    );
-  }
+        </span>
+        <span>
+          Traduzido por{" "}
+          <a
+            className="strike"
+            href="https://github.com/fomes"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Felipe Gomes
+          </a>
+          <b> Google Tradutor</b>
+        </span>
+        <span>Beta v1.9</span>
+      </footer>
+    </div>
+  );
 }

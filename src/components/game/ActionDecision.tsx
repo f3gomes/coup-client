@@ -1,5 +1,5 @@
 import { Component } from "react";
-import "./CoupStyles.css";
+import type { CSSProperties } from "react";
 import money from "../../assets/sounds/money.mp3";
 import type { ActionName, GameSocket, Player } from "../../types";
 
@@ -95,7 +95,8 @@ export default class ActionDecision extends Component<
           return (
             <button
               key={index}
-              style={{ backgroundColor: x.color }}
+              className="TargetButton btn"
+              style={{ "--player-color": x.color } as CSSProperties}
               onClick={() => this.pickTarget(x.name)}
             >
               {x.name}
@@ -104,108 +105,119 @@ export default class ActionDecision extends Component<
         });
     } else if (this.props.money < 10) {
       controls = (
-        <div>
-          <button
-            className="tooltip"
-            onClick={() => this.chooseAction("income")}
-          >
-            <span>Renda</span>
-            <span className="tooltip-text">
-              +1 do tesouro
-              <br /> ✅ Sem bloqueio
-              <br /> ✅ Sem contestação
-            </span>
-          </button>
-          <button
-            className="tooltip"
-            onClick={() => this.chooseAction("foreign_aid")}
-          >
-            <span>Ajuda Externa</span>
-            <span className="tooltip-text">
-              +2 do tesouro
-              <br /> 🚫 Duque
-              <br /> ✅ Sem contestação
-            </span>
-          </button>
-          <button className="tooltip" onClick={() => this.deductCoins("coup")}>
-            {" "}
-            <span>Golpe</span>
-            <span className="tooltip-text">
-              Matar um alvo
-              <br /> 💰 Custa 7
-              <br /> ✅ Sem bloqueio
-              <br /> ✅ Sem contestação
-            </span>
-          </button>
-          <button
-            className="tooltip"
-            id="captain"
-            onClick={() => this.pickingTarget("steal")}
-          >
-            <span>Roubar</span>
-            <span>(Capitão)</span>
-            <span className="tooltip-text">
-              Rouba +2 de um alvo
-              <br /> 🚫 Capitão
-              <br /> 🚫 Embaixador
-              <br /> 🤔 Contestável
-            </span>
-          </button>
-          <button
-            className="tooltip"
-            id="assassin"
-            onClick={() => this.deductCoins("assassinate")}
-          >
-            <span>Assassinar</span>
-            <span>(Assassino)</span>
-            <span className="tooltip-text">
-              Matar um alvo
-              <br /> 💰 Custa 3
-              <br /> 🚫 Condessa
-              <br /> 🤔 Contestável
-            </span>
-          </button>
-          <button
-            className="tooltip"
-            id="duke"
-            onClick={() => this.chooseAction("tax")}
-          >
-            <span>Taxar</span>
-            <span>(Duque)</span>
-            <span className="tooltip-text">
-              +3 do tesouro
-              <br /> ✅ Sem bloqueio
-              <br /> 🤔 Contestável
-            </span>
-          </button>
-          <button
-            className="tooltip"
-            id="ambassador"
-            onClick={() => this.chooseAction("exchange")}
-          >
-            <span>Trocar</span>
-            <span>(Embaixador)</span>
-            <span className="tooltip-text">
-              Trocar as cartas
-              <br /> ✅ Sem bloqueio
-              <br /> 🤔 Contestável
-            </span>
-          </button>
-        </div>
+        <>
+          <div className="ActionGrid ActionGrid--general">
+            <button
+              className="ActionButton"
+              onClick={() => this.chooseAction("income")}
+            >
+              <span>Renda</span>
+              <small>+1 moeda</small>
+              <span className="tooltip-text">
+                +1 do tesouro
+                <br /> ✅ Sem bloqueio
+                <br /> ✅ Sem contestação
+              </span>
+            </button>
+            <button
+              className="ActionButton"
+              onClick={() => this.chooseAction("foreign_aid")}
+            >
+              <span>Ajuda Externa</span>
+              <small>+2 moedas</small>
+              <span className="tooltip-text">
+                +2 do tesouro
+                <br /> 🚫 Duque
+                <br /> ✅ Sem contestação
+              </span>
+            </button>
+            <button
+              className="ActionButton"
+              onClick={() => this.deductCoins("coup")}
+            >
+              <span>Golpe</span>
+              <small>7 moedas</small>
+              <span className="tooltip-text">
+                Matar um alvo
+                <br /> 💰 Custa 7
+                <br /> ✅ Sem bloqueio
+                <br /> ✅ Sem contestação
+              </span>
+            </button>
+          </div>
+          <div className="ActionGrid">
+            <button
+              className="ActionButton role-captain"
+              onClick={() => this.pickingTarget("steal")}
+            >
+              <span>Roubar</span>
+              <small>Capitão</small>
+              <span className="tooltip-text">
+                Rouba +2 de um alvo
+                <br /> 🚫 Capitão
+                <br /> 🚫 Embaixador
+                <br /> 🤔 Contestável
+              </span>
+            </button>
+            <button
+              className="ActionButton role-assassin"
+              onClick={() => this.deductCoins("assassinate")}
+            >
+              <span>Assassinar</span>
+              <small>Assassino</small>
+              <span className="tooltip-text">
+                Matar um alvo
+                <br /> 💰 Custa 3
+                <br /> 🚫 Condessa
+                <br /> 🤔 Contestável
+              </span>
+            </button>
+            <button
+              className="ActionButton role-duke"
+              onClick={() => this.chooseAction("tax")}
+            >
+              <span>Taxar</span>
+              <small>Duque</small>
+              <span className="tooltip-text">
+                +3 do tesouro
+                <br /> ✅ Sem bloqueio
+                <br /> 🤔 Contestável
+              </span>
+            </button>
+            <button
+              className="ActionButton role-ambassador"
+              onClick={() => this.chooseAction("exchange")}
+            >
+              <span>Trocar</span>
+              <small>Embaixador</small>
+              <span className="tooltip-text">
+                Trocar as cartas
+                <br /> ✅ Sem bloqueio
+                <br /> 🤔 Contestável
+              </span>
+            </button>
+          </div>
+        </>
       );
     } else {
       //money over 10, has to coup
       controls = (
-        <button onClick={() => this.deductCoins("coup")}>Golpe</button>
+        <button className="btn" onClick={() => this.deductCoins("coup")}>
+          Golpe
+        </button>
       );
     }
 
     return (
       <>
-        <p className="DecisionTitle MomentEvent">Escolher ação/alvo:</p>
-        <div className="DecisionButtonsContainer">
-          {controls}
-          <p>{this.state.actionError}</p>
+        <p className="DecisionTitle">
+          {this.state.isPickingTarget ? "Escolha o alvo:" : "Escolha uma ação:"}
+        </p>
+        <div>
+          <div className="ActionGroups">{controls}</div>
+          <p className="DecisionError" role="alert">
+            {this.state.actionError}
+          </p>
         </div>
       </>
     );

@@ -2,6 +2,7 @@ import { Component } from "react";
 import { flushSync } from "react-dom";
 import axios from "axios";
 import { ReactSortable } from "react-sortablejs";
+import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
 import Coup from "./game/Coup";
 import start from "../assets/sounds/start.mp3";
@@ -168,105 +169,117 @@ export default class CreateGame extends Component<{}, CreateGameState> {
 
     if (!this.state.isInRoom) {
       createButton = (
-        <div>
-          <button
-            className="createButton btn-def hover"
-            onClick={this.createParty}
-            disabled={this.state.isLoading}
-          >
-            {this.state.isLoading ? "Criando..." : "Criar"}
-          </button>
-        </div>
+        <button
+          className="btn"
+          onClick={this.createParty}
+          disabled={this.state.isLoading}
+        >
+          {this.state.isLoading ? "Criando..." : "Criar"}
+        </button>
       );
     }
 
     if (this.state.isError) {
-      error = <b>{this.state.errorMsg}</b>;
+      error = <b className="formError">{this.state.errorMsg}</b>;
     }
 
     if (this.state.roomCode !== "" && !this.state.isLoading) {
       roomCode = (
         <div>
-          <p>
-            SALA:
-            <b className="RoomCode" onClick={this.copyCode}>
-              {this.state.roomCode}{" "}
-              <span
-                className="iconify"
-                data-icon="typcn-clipboard"
-                data-inline="true"
-              ></span>
-            </b>
+          <p>Código da sala</p>
+          <button type="button" className="RoomCode" onClick={this.copyCode}>
+            {this.state.roomCode}
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              aria-label="Copiar"
+            >
+              <rect x="9" y="9" width="11" height="12" rx="2" />
+              <path d="M15 9V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+            </svg>
+          </button>
+          <p className="lobbyHint" role="status">
+            {this.state.copied
+              ? "Copiado!"
+              : "Clique para copiar e envie aos outros jogadores."}
           </p>
-          {this.state.copied ? <p>Copiado!</p> : null}
         </div>
       );
     }
 
     if (this.state.canStart) {
       startGame = (
-        <button className="startGameButton" onClick={this.startGame}>
+        <button className="btn" onClick={this.startGame}>
           Iniciar
         </button>
       );
     }
 
     return (
-      <div className="createGameContainer">
-        <input
-          name="nick"
-          type="text"
-          placeholder="Nick"
-          value={this.state.name}
-          disabled={this.state.isLoading || this.state.isInRoom}
-          onChange={(e) => {
-            if (e.target.value.length <= 10) {
-              this.setState({
-                errorMsg: "",
-                isError: false,
-              });
-              this.onNameChange(e.target.value);
-            } else {
-              this.setState({
-                errorMsg: "O nome deve ter mmenos de 11 caracteres",
-                isError: true,
-              });
-            }
-          }}
-        />
-        {createButton}
-        {error}
-        {roomCode}
-        <div className="readyUnitContainer">
-          <ReactSortable
-            list={this.state.players}
-            setList={(newState) => this.setState({ players: newState })}
-          >
-            {this.state.players.map((item, index) => {
-              let ready = null;
-              let readyUnitColor = "#E46258";
-              if (item.isReady) {
-                ready = <b>Pronto!</b>;
-                readyUnitColor = "#73C373";
+      <div className="lobbyPage">
+        <main className="createGameContainer panel">
+          <h1>Criar jogo</h1>
+          <input
+            name="nick"
+            type="text"
+            placeholder="Nick"
+            value={this.state.name}
+            disabled={this.state.isLoading || this.state.isInRoom}
+            onChange={(e) => {
+              if (e.target.value.length <= 10) {
+                this.setState({
+                  errorMsg: "",
+                  isError: false,
+                });
+                this.onNameChange(e.target.value);
               } else {
-                ready = <b>Aguardando...</b>;
+                this.setState({
+                  errorMsg: "O nome deve ter menos de 11 caracteres",
+                  isError: true,
+                });
               }
-              return (
-                <div
-                  className="readyUnit"
-                  style={{ backgroundColor: readyUnitColor }}
-                  key={index}
-                >
-                  <p>
-                    {index + 1}. {item.name} {ready}
-                  </p>
-                </div>
-              );
-            })}
-          </ReactSortable>
-        </div>
+            }}
+          />
+          {createButton}
+          {error}
+          {roomCode}
+          {this.state.players.length > 1 && (
+            <p className="lobbyHint">Arraste para mudar a ordem dos turnos.</p>
+          )}
+          <div className="readyUnitContainer">
+            <ReactSortable
+              list={this.state.players}
+              setList={(newState) => this.setState({ players: newState })}
+            >
+              {this.state.players.map((item, index) => {
+                let ready = null;
+                if (item.isReady) {
+                  ready = <b>Pronto!</b>;
+                } else {
+                  ready = <b>Aguardando...</b>;
+                }
+                return (
+                  <div
+                    className={`readyUnit ${item.isReady ? "is-ready" : ""}`}
+                    key={index}
+                  >
+                    <p>
+                      {index + 1}. {item.name} {ready}
+                    </p>
+                  </div>
+                );
+              })}
+            </ReactSortable>
+          </div>
 
-        {startGame}
+          {startGame}
+        </main>
+        <Link to="/">Voltar ao início</Link>
       </div>
     );
   }

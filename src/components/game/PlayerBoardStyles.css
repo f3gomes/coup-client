@@ -1,42 +1,109 @@
-.PlayerBoardItem {
-  margin-bottom: 0.4rem;
-  margin-left: 10px;
-  border-radius: 5px;
-  font-weight: 500;
-  height: 1.6rem;
-  width: 8.4rem;
-
+.PlayerBoardContainer {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   gap: 0.6rem;
-  position: relative;
 }
 
-.PlayerBoardItem > h2 {
-  font-size: 12px;
-  font-weight: 600;
-  margin-left: 0.2rem;
-  margin-top: 5px
-}
-
-.PlayerBoardItem > div {
+.PlayerBoardItem {
   display: flex;
-  position: absolute;
-  right: 0;
-  top: -0.8rem;
-}
-
-.PlayerBoardItem > div > span {
-  display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 2px;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border-radius: 12px;
+  background: var(--parchment);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.22);
 }
 
-.PlayerBoardItem > div > span > p {
-  font-weight: 600;
+.PlayerBoardItem.is-current {
+  box-shadow:
+    0 0 0 3px var(--coin),
+    0 4px 12px rgb(0 0 0 / 0.22);
 }
 
-.PlayerBoardItem > div > span > svg {
-  margin-right: 0.2rem;
+.PlayerAvatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--player-color) 75%, black);
+  color: #fff;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.PlayerBoardItem h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.PlayerStat {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.CoinIcon {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #a97a1c;
+  border-radius: 50%;
+  background: var(--coin);
+}
+
+/* One small card back for each influence the player still has */
+.CardPips {
+  display: flex;
+  gap: 3px;
+  min-width: 27px;
+}
+
+.CardPips > span {
+  width: 12px;
+  height: 18px;
+  border: 1px solid var(--parchment);
+  border-radius: 3px;
+  outline: 1px solid var(--seal-deep);
+  background: var(--seal);
+}
+
+@media (max-width: 900px) {
+  .PlayerBoardContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  /* Name on the first line, coins and cards on the second */
+  .PlayerBoardItem {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.1rem 0.6rem;
+  }
+
+  .PlayerAvatar {
+    grid-row: 1 / 3;
+  }
+
+  .PlayerBoardItem h2 {
+    grid-column: 2 / 4;
+  }
+}
+
+@media (max-width: 480px) {
+  .PlayerBoardContainer {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
 }

@@ -1,5 +1,5 @@
 import { Component, Fragment } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import ActionDecision from "./ActionDecision";
 import ChallengeDecision from "./ChallengeDecision";
@@ -10,18 +10,12 @@ import BlockDecision from "./BlockDecision";
 import ChooseInfluence from "./ChooseInfluence";
 import ExchangeInfluences from "./ExchangeInfluences";
 import EventLog from "./EventLog";
+import InfluenceCard from "../InfluenceCard";
 import RulesModal from "../RulesModal";
 import victory from "../../assets/sounds/victory.mp3";
 import money from "../../assets/sounds/money.mp3";
 import start from "../../assets/sounds/start.mp3";
 
-import duke from "../../assets/cards/duke.png";
-import captain from "../../assets/cards/captain.png";
-import assassin from "../../assets/cards/assassin.png";
-import contessa from "../../assets/cards/contessa.png";
-import ambassador from "../../assets/cards/ambassador.png";
-
-import { influencesBR } from "../../utils/translate";
 import type {
   Action,
   BlockChallenge,
@@ -97,7 +91,7 @@ export default class Coup extends Component<CoupProps, CoupState> {
 
     this.playAgainButton = (
       <>
-        <button className="startGameButton hover" onClick={handlePlayAgain}>
+        <button className="btn" onClick={handlePlayAgain}>
           Jogar Novamente
         </button>
       </>
@@ -141,7 +135,11 @@ export default class Coup extends Component<CoupProps, CoupState> {
         const player = bind.state.players.find((x) => x.name === item);
         if (player) {
           return (
-            <b key={index} style={{ color: player.color }}>
+            <b
+              key={index}
+              className="PlayerName"
+              style={{ "--player-color": player.color } as CSSProperties}
+            >
               {player.name}{" "}
             </b>
           );
@@ -299,22 +297,6 @@ export default class Coup extends Component<CoupProps, CoupState> {
     this.doneChallengeBlockingVote();
   };
 
-  influenceColorMap: Record<Influence, string> = {
-    duke: "#D55DC7",
-    captain: "#80C6E5",
-    assassin: "#2B2B2B",
-    contessa: "#E35646",
-    ambassador: "#B4CA1F",
-  };
-
-  influencesImg: Record<Influence, string> = {
-    duke: duke,
-    captain: captain,
-    assassin: assassin,
-    contessa: contessa,
-    ambassador: ambassador,
-  };
-
   render() {
     const { revealInfluences } = this.state;
 
@@ -346,10 +328,14 @@ export default class Coup extends Component<CoupProps, CoupState> {
       );
     }
 
-    if (this.state.currentPlayer) {
+    if (this.state.currentPlayer && !this.state.winner) {
       currentPlayer = (
         <p>
-          * Vez de <b>{this.state.currentPlayer}</b>
+          {this.state.currentPlayer === this.props.name ? (
+            <span className="is-you">Sua vez!</span>
+          ) : (
+            <>Vez de {this.state.currentPlayer}</>
+          )}
         </p>
       );
     }
@@ -390,7 +376,11 @@ export default class Coup extends Component<CoupProps, CoupState> {
       this.state.blockChallengeRes != null ||
       this.state.blockingAction !== null
     ) {
-      pass = <button onClick={() => this.pass()}>Aceitar</button>;
+      pass = (
+        <button className="btn btn-light" onClick={() => this.pass()}>
+          Aceitar
+        </button>
+      );
     }
 
     if (this.state.action != null) {
@@ -446,55 +436,35 @@ export default class Coup extends Component<CoupProps, CoupState> {
     }
 
     if (this.state.playerIndex != null && !this.state.isDead) {
+      const player = this.state.players[this.state.playerIndex];
       influences = (
-        <div>
-          <h3>Suas cartas</h3>
-
-          <div className="card-container">
-            {this.state.players[this.state.playerIndex].influences.map(
-              (influence, index) => {
-                return (
-                  <div
-                    key={index}
-                    onClick={this.toggleReveal}
-                    className="InfluenceUnitContainer"
-                  >
-                    {revealInfluences ? (
-                      <>
-                        <div>
-                          <img
-                            src={`${this.influencesImg[influence]}`}
-                            alt="Carta"
-                          />
-                        </div>
-                        <span
-                          className="circle"
-                          style={{
-                            marginTop: "2px",
-                            backgroundColor: `${this.influenceColorMap[influence]}`,
-                          }}
-                        ></span>
-                        <br></br>
-                        <h3>{influencesBR[influence]}</h3>
-                      </>
-                    ) : (
-                      <div className="InfluenceUnitContainerHide">
-                        Clique para revelar
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-            )}
-          </div>
+        <div className="card-container">
+          {player.influences.map((influence, index) => (
+            <InfluenceCard
+              key={index}
+              influence={influence}
+              hidden={!revealInfluences}
+              onClick={this.toggleReveal}
+            />
+          ))}
         </div>
       );
 
-      coins = <p>{this.state.players[this.state.playerIndex].money} moedas</p>;
+      coins = (
+        <p>
+          {player.money} {player.money === 1 ? "moeda" : "moedas"}
+        </p>
+      );
     }
 
-    if (isWaiting && !this.state.isDead) {
-      waiting = <p className="MomentEvent">Esperando outros jogadores...</p>;
+    if (isWaiting && !this.state.winner) {
+      waiting = (
+        <p>
+          {this.state.isDead
+            ? "Você está fora do jogo."
+            : "Esperando outros jogadores..."}
+        </p>
+      );
     }
 
     if (this.state.disconnected) {
@@ -507,15 +477,16 @@ export default class Coup extends Component<CoupProps, CoupState> {
             </div>
             <RulesModal />
           </div>
-          <p>Voce foi desconectado!</p>
-          <p>Por favor crie outra sala.</p>
+          <div className="DisconnectedMessage panel">
+            <p>Você foi desconectado!</p>
+            <p>Por favor, crie outra sala.</p>
+          </div>
         </div>
       );
     }
 
     return (
       <div className="GameContainer">
-        <EventLog logs={this.state.logs}></EventLog>
         <div className="GameHeader">
           <div className="PlayerInfo">
             <p>{this.props.name}</p>
@@ -524,21 +495,27 @@ export default class Coup extends Component<CoupProps, CoupState> {
           <div className="CurrentPlayer">{currentPlayer}</div>
           <RulesModal />
         </div>
-        <div className="InfluenceSection">{influences}</div>
-        <PlayerBoard players={this.state.players}></PlayerBoard>
-        <div className="DecisionsSection">
-          {waiting}
-          {revealDecision}
-          {chooseInfluenceDecision}
-          {actionDecision}
-          {exchangeInfluences}
-          {challengeDecision}
-          {blockChallengeDecision}
-          {blockDecision}
-          {pass}
-        </div>
-        <b>{this.state.winner}</b>
-        {this.state.playAgain}
+        <PlayerBoard
+          players={this.state.players}
+          currentPlayer={this.state.currentPlayer}
+        ></PlayerBoard>
+        <main className="GameStage">
+          {this.state.winner && <h2 className="Winner">{this.state.winner}</h2>}
+          {this.state.playAgain}
+          {influences}
+          <div className="DecisionsSection">
+            {waiting}
+            {revealDecision}
+            {chooseInfluenceDecision}
+            {actionDecision}
+            {exchangeInfluences}
+            {challengeDecision}
+            {blockChallengeDecision}
+            {blockDecision}
+            {pass}
+          </div>
+        </main>
+        <EventLog logs={this.state.logs}></EventLog>
       </div>
     );
   }

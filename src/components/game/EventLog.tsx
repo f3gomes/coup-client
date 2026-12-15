@@ -6,16 +6,13 @@ interface EventLogProps {
 }
 
 export default class EventLog extends Component<EventLogProps> {
-  messagesEnd = createRef<HTMLDivElement>();
+  body = createRef<HTMLDivElement>();
 
   render() {
     return (
-      <div
-        className="EventLogContainer"
-        style={{ fontSize: "14px", height: "200px" }}
-      >
-        <p className="bold EventLogTitle">Histórico</p>
-        <div className="EventLogBody" style={{ height: "200px" }}>
+      <div className="EventLogContainer panel">
+        <h2 className="EventLogTitle">Histórico</h2>
+        <div className="EventLogBody" ref={this.body}>
           {this.props.logs.map((x, index) => {
             if (index === this.props.logs.length - 1) {
               return (
@@ -26,17 +23,15 @@ export default class EventLog extends Component<EventLogProps> {
             }
             return <p key={index}>{x}</p>;
           })}
-          <div
-            style={{ float: "left", clear: "both" }}
-            ref={this.messagesEnd}
-          ></div>
         </div>
       </div>
     );
   }
 
   scrollToBottom = () => {
-    this.messagesEnd.current?.scrollIntoView({ behavior: "smooth" });
+    // Scrolls only the log: scrollIntoView would also move the page
+    const body = this.body.current;
+    if (body) body.scrollTop = body.scrollHeight;
   };
 
   componentDidMount() {

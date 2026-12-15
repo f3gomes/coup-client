@@ -4,6 +4,7 @@ import axios from "axios";
 import { io } from "socket.io-client";
 import { expect, test, vi } from "vitest";
 import type { Mock } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import JoinGame from "./JoinGame";
 
 vi.mock("axios", () => ({ default: { get: vi.fn() } }));
@@ -28,9 +29,8 @@ test("does not lose the game events sent right after startGame", async () => {
     disconnect: vi.fn(),
   });
   (axios.get as Mock).mockResolvedValue({ data: { exists: true } });
-  window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
-  render(<JoinGame />);
+  render(<JoinGame />, { wrapper: MemoryRouter });
   await userEvent.type(screen.getByPlaceholderText("Nick"), "Ana");
   await userEvent.type(screen.getByPlaceholderText("Sala"), "ABC123");
   await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
@@ -46,8 +46,6 @@ test("does not lose the game events sent right after startGame", async () => {
   });
 
   expect(screen.getByText("2 moedas")).toBeInTheDocument();
-  expect(screen.getByText("Escolher ação/alvo:")).toBeInTheDocument();
-  expect(screen.getByText("Bia", { selector: "b" })).toHaveStyle({
-    color: "#73C373",
-  });
+  expect(screen.getByText("Escolha uma ação:")).toBeInTheDocument();
+  expect(screen.getByText("Bia", { selector: "b" })).toHaveClass("PlayerName");
 });

@@ -1,0 +1,156 @@
+.InfluenceCard {
+  --card-w: 186px;
+  --frame: 9px;
+  display: block;
+  width: calc(var(--card-w) + var(--frame) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  perspective: 900px;
+}
+
+.InfluenceCard--small {
+  --card-w: 96px;
+  --frame: 6px;
+}
+
+/* The frame: colored band, thin parchment line and a stud on each corner */
+.InfluenceCard-frame {
+  position: relative;
+  display: block;
+  padding: var(--frame);
+  border-radius: inherit;
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--role) 78%, white),
+    var(--role) 35%,
+    color-mix(in oklab, var(--role) 72%, black)
+  );
+  box-shadow:
+    0 0 0 2px var(--parchment-deep),
+    0 10px 22px rgb(0 0 0 / 0.38);
+  animation: turnCard 320ms ease-out;
+}
+
+.InfluenceCard-frame::before {
+  --stud: radial-gradient(circle, var(--parchment) 0 2px, transparent 2.6px);
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    var(--stud) left top,
+    var(--stud) right top,
+    var(--stud) left bottom,
+    var(--stud) right bottom;
+  background-repeat: no-repeat;
+  background-size: calc(var(--frame) * 1.5) calc(var(--frame) * 1.5);
+}
+
+.InfluenceCard-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 186 / 280;
+  overflow: hidden;
+  border: 1px solid var(--parchment-deep);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--parchment-deep);
+}
+
+/* Slightly enlarged to crop the light edge of the scanned art */
+.InfluenceCard-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.035);
+}
+
+.InfluenceCard-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border: 1px solid var(--parchment-deep);
+  border-radius: 0 0 6px 6px;
+  background: var(--parchment);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.InfluenceCard--small .InfluenceCard-plate {
+  height: 28px;
+  font-size: 1.1rem;
+}
+
+.InfluenceCard--back {
+  --role: var(--seal);
+}
+
+.InfluenceCard--back .InfluenceCard-art {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 13px,
+      rgb(241 232 211 / 0.2) 13px 14px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 13px,
+      rgb(241 232 211 / 0.2) 13px 14px
+    ),
+    var(--seal-deep);
+}
+
+.InfluenceCard--back .InfluenceCard-plate {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.InfluenceCard-crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border: 2px solid var(--parchment-deep);
+  border-radius: 50%;
+  outline: 1px solid var(--parchment-deep);
+  outline-offset: 4px;
+  background: var(--seal-deep);
+  color: var(--parchment);
+  font-family: var(--font-title);
+  font-size: 4rem;
+  line-height: 1;
+}
+
+button.InfluenceCard {
+  transition: transform 180ms ease-out;
+}
+
+button.InfluenceCard:hover {
+  transform: translateY(-6px);
+}
+
+@keyframes turnCard {
+  from {
+    transform: rotateY(80deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .InfluenceCard:not(.InfluenceCard--small) {
+    --card-w: min(38vw, 186px);
+    --frame: 7px;
+  }
+
+  .InfluenceCard--back .InfluenceCard-plate {
+    font-size: 0.75rem;
+  }
+}

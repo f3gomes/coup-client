@@ -1,0 +1,77 @@
+.ReactModal__Body--open {
+  overflow: hidden;
+}
+
+.ModalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(12 30 30 / 0.75);
+}
+
+.RulesModal {
+  position: relative;
+  display: flex;
+  width: min(100%, 42rem);
+  max-height: 100%;
+  outline: none;
+}
+
+.CloseModalButton {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--parchment-deep);
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.CloseModalButton:hover {
+  background: var(--seal);
+  color: #fff;
+}
+
+.RulesContent {
+  flex: 1;
+  margin: 8px;
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.RulesContent h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 2.25rem;
+}
+
+.RulesContent h2:first-child {
+  margin-top: 0;
+}
+
+.RulesContent h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.RulesContent p {
+  margin: 0 0 0.75rem;
+}
+
+.RulesContent hr {
+  border: 0;
+  border-top: 1px solid var(--parchment-deep);
+}
+
+.RulesContent [class^="role-"] {
+  color: var(--role);
+}

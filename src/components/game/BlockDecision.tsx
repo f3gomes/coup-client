@@ -69,20 +69,29 @@ export default class BlockDecision extends Component<
             <p>
               <b>{this.props.action.source}</b> está tentando usar ajuda externa
             </p>
-            <button onClick={() => this.block("block_foreign_aid", "duke")}>
-              Bloquear (Duke)
+            <button
+              className="RoleButton btn role-duke"
+              onClick={() => this.block("block_foreign_aid", "duke")}
+            >
+              Bloquear (Duque)
             </button>
           </>
         );
       } else if (this.props.action.action === "steal") {
         control = (
-          <button onClick={() => this.pickClaim()}>
-            Bloquear Capitão/Embaixador
+          <button
+            className="RoleButton btn role-captain"
+            onClick={() => this.pickClaim()}
+          >
+            Bloquear (Capitão/Embaixador)
           </button>
         );
       } else if (this.props.action.action === "assassinate") {
         control = (
-          <button onClick={() => this.block("block_assassinate", "contessa")}>
+          <button
+            className="RoleButton btn role-contessa"
+            onClick={() => this.block("block_assassinate", "contessa")}
+          >
             Bloquear (Condessa)
           </button>
         );
@@ -91,10 +100,16 @@ export default class BlockDecision extends Component<
       pickClaim = (
         <>
           <p>Para bloquear o roubo, você reivindica embaixador ou capitão?</p>
-          <button onClick={() => this.block("block_steal", "ambassador")}>
+          <button
+            className="RoleButton btn role-ambassador"
+            onClick={() => this.block("block_steal", "ambassador")}
+          >
             Embaixador
           </button>
-          <button onClick={() => this.block("block_steal", "captain")}>
+          <button
+            className="RoleButton btn role-captain"
+            onClick={() => this.block("block_steal", "captain")}
+          >
             Capitão
           </button>
         </>

@@ -2,6 +2,7 @@ import { Component } from "react";
 import { actionsBR, influencesBR } from "../../utils/translate";
 import ohNo from "../../assets/sounds/oh_no.mp3";
 import kill from "../../assets/sounds/kill.mp3";
+import InfluenceCard from "../InfluenceCard";
 import type {
   ActionName,
   CounterActionName,
@@ -19,15 +20,16 @@ interface RevealDecisionProps {
 }
 
 /** Influences that prove each action that can be challenged. */
-const actionMap: Partial<Record<ActionName | CounterActionName, Influence[]>> = {
-  tax: ["duke"],
-  assassinate: ["assassin"],
-  exchange: ["ambassador"],
-  steal: ["captain"],
-  block_foreign_aid: ["duke"],
-  block_steal: ["ambassador", "captain"],
-  block_assassinate: ["contessa"],
-};
+const actionMap: Partial<Record<ActionName | CounterActionName, Influence[]>> =
+  {
+    tax: ["duke"],
+    assassinate: ["assassin"],
+    exchange: ["ambassador"],
+    steal: ["captain"],
+    block_foreign_aid: ["duke"],
+    block_steal: ["ambassador", "captain"],
+    block_assassinate: ["contessa"],
+  };
 
 export default class RevealDecision extends Component<RevealDecisionProps> {
   act: ActionName | CounterActionName;
@@ -60,9 +62,12 @@ export default class RevealDecision extends Component<RevealDecisionProps> {
   render() {
     const influences = this.props.influences.map((x, index) => {
       return (
-        <button id={x} key={index} onClick={() => this.selectInfluence(x)}>
-          {influencesBR[x]}
-        </button>
+        <InfluenceCard
+          key={index}
+          influence={x}
+          small
+          onClick={() => this.selectInfluence(x)}
+        />
       );
     });
 
@@ -77,7 +82,7 @@ export default class RevealDecision extends Component<RevealDecisionProps> {
           A sua ação <b>{actionsBR[this.act]}</b> foi contestada! Se você não
           tiver um(a) {validInfluences} para revelar, perderá uma carta!
         </p>
-        {influences}
+        <div className="CardChoices">{influences}</div>
       </div>
     );
   }

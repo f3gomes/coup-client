@@ -1,6 +1,6 @@
 import { Component } from "react";
-import { influencesBR } from "../../utils/translate";
 import kill from "../../assets/sounds/kill.mp3";
+import InfluenceCard from "../InfluenceCard";
 import type { GameSocket, Influence } from "../../types";
 
 interface ChooseInfluenceProps {
@@ -27,17 +27,18 @@ export default class ChooseInfluence extends Component<ChooseInfluenceProps> {
   render() {
     const influences = this.props.influences.map((x, index) => {
       return (
-        <button id={`${x}`} key={index} onClick={() => this.selectInfluence(x)}>
-          {influencesBR[x]}
-        </button>
+        <InfluenceCard
+          key={index}
+          influence={x}
+          small
+          onClick={() => this.selectInfluence(x)}
+        />
       );
     });
     return (
       <div>
-        <p className="DecisionTitle MomentEvent">
-          Escolha uma carta para perder:
-        </p>
-        <div>{influences}</div>
+        <p className="DecisionTitle">Escolha uma carta para perder:</p>
+        <div className="CardChoices">{influences}</div>
       </div>
     );
   }
