@@ -1,29 +1,48 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import { actionsBR, influencesBR } from "../../utils/translate";
 import ohNo from "../../assets/sounds/oh_no.mp3";
 import kill from "../../assets/sounds/kill.mp3";
+import type {
+  ActionName,
+  CounterActionName,
+  GameSocket,
+  Influence,
+  RevealRequest,
+} from "../../types";
 
-export default class RevealDecision extends Component {
-  constructor(props) {
+interface RevealDecisionProps {
+  name: string;
+  influences: Influence[];
+  res: RevealRequest;
+  socket: GameSocket;
+  doneReveal: () => void;
+}
+
+/** Influences that prove each action that can be challenged. */
+const actionMap: Partial<Record<ActionName | CounterActionName, Influence[]>> = {
+  tax: ["duke"],
+  assassinate: ["assassin"],
+  exchange: ["ambassador"],
+  steal: ["captain"],
+  block_foreign_aid: ["duke"],
+  block_steal: ["ambassador", "captain"],
+  block_assassinate: ["contessa"],
+};
+
+export default class RevealDecision extends Component<RevealDecisionProps> {
+  act: ActionName | CounterActionName;
+
+  constructor(props: RevealDecisionProps) {
     super(props);
 
     this.act = this.props.res.isBlock
       ? this.props.res.counterAction.counterAction
       : this.props.res.action.action;
-    this.actionMap = {
-      tax: ["duke"],
-      assassinate: ["assassin"],
-      exchange: ["ambassador"],
-      steal: ["captain"],
-      block_foreign_aid: ["duke"],
-      block_steal: ["ambassador", "captain"],
-      block_assassinate: ["contessa"],
-    };
   }
 
-  selectInfluence = (influence) => {
+  selectInfluence = (influence: Influence) => {
     // res.revealedCard, prevaction, counterAction, challengee, challenger, isBlock
-    let audio = new Audio(kill);
+    const audio = new Audio(kill);
     audio.play();
     const res = {
       revealedCard: influence,
@@ -47,16 +66,16 @@ export default class RevealDecision extends Component {
       );
     });
 
-    let influence1 = this.actionMap[this.act][0];
-    let influence2 = this.actionMap[this.act][1];
+    const validInfluences = (actionMap[this.act] ?? [])
+      .map((x) => influencesBR[x])
+      .join(" ou ");
 
     return (
       <div>
-        <audio src={ohNo} type="audio/mpeg" autoPlay />
+        <audio src={ohNo} autoPlay />
         <p>
           A sua ação <b>{actionsBR[this.act]}</b> foi contestada! Se você não
-          tiver um(a) {influencesBR[influence1]} {influence2 && "ou"}{" "}
-          {influencesBR[influence2]} para revelar, perderá uma carta!{" "}
+          tiver um(a) {validInfluences} para revelar, perderá uma carta!
         </p>
         {influences}
       </div>

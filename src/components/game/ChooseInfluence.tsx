@@ -1,11 +1,19 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import { influencesBR } from "../../utils/translate";
 import kill from "../../assets/sounds/kill.mp3";
+import type { GameSocket, Influence } from "../../types";
 
-export default class ChooseInfluence extends Component {
-  selectInfluence = (influence) => {
+interface ChooseInfluenceProps {
+  name: string;
+  influences: Influence[];
+  socket: GameSocket;
+  doneChooseInfluence: () => void;
+}
+
+export default class ChooseInfluence extends Component<ChooseInfluenceProps> {
+  selectInfluence = (influence: Influence) => {
     // res.revealedCard, prevaction, counterAction, challengee, challenger, isBlock
-    let audio = new Audio(kill);
+    const audio = new Audio(kill);
     const res = {
       influence: influence,
       playerName: this.props.name,

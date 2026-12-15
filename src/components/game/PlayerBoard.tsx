@@ -1,8 +1,12 @@
-import React from "react";
 import "./PlayerBoardStyles.css";
 import { Icon } from "@iconify/react";
+import type { Player } from "../../types";
 
-export default function PlayerBoard(props) {
+interface PlayerBoardProps {
+  players: Player[];
+}
+
+export default function PlayerBoard(props: PlayerBoardProps) {
   let boardItems = null;
   if (props.players.length > 1) {
     boardItems = props.players.map((player, index) => (

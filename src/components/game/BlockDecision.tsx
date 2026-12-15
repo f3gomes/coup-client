@@ -1,79 +1,61 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import noup from "../../assets/sounds/noup.mp3";
+import type {
+  Action,
+  CounterActionName,
+  GameSocket,
+  Influence,
+  VoteType,
+} from "../../types";
 
-export default class BlockDecision extends Component {
-  constructor(props) {
+interface BlockDecisionProps {
+  name: string;
+  action: Action;
+  socket: GameSocket;
+  closeOtherVotes: (voteType: VoteType) => void;
+  doneBlockVote: () => void;
+}
+
+interface BlockDecisionState {
+  isPickingClaim: boolean;
+}
+
+export default class BlockDecision extends Component<
+  BlockDecisionProps,
+  BlockDecisionState
+> {
+  constructor(props: BlockDecisionProps) {
     super(props);
 
     this.state = {
-      isDecisionMade: false,
-      decision: "",
       isPickingClaim: false,
-      targetAction: "",
     };
   }
 
-  chooseAction = (action, target = null) => {
-    const res = {
-      action: {
-        action: action,
-        target: target,
-        source: this.props.name,
-      },
-    };
-    console.log(res);
-
-    this.props.socket.emit("g-actionDecision", res);
-    this.props.doneAction();
-  };
-
-  block = (block, claim = null) => {
-    let audio = new Audio(noup);
+  block = (block: CounterActionName, claim: Influence) => {
+    const audio = new Audio(noup);
     this.props.closeOtherVotes("block");
     // res.prevAction.action, res.prevAction.target, res.prevAction.source, res.counterAction, res.blockee, res.blocker, res.isBlocking
-    let resClaim;
-    if (claim != null) {
-      resClaim = claim;
-      audio.play();
-    } else if (block === "block_foreign_aid") {
-      resClaim = "duke";
-      audio.play();
-    } else if (block === "block_assassinate") {
-      resClaim = "contessa";
-      audio.play();
-    } else {
-      console.error("unknown claim, line 40");
-    }
+    audio.play();
 
     const res = {
       prevAction: this.props.action,
       counterAction: {
         counterAction: block,
-        claim: resClaim,
+        claim,
         source: this.props.name,
       },
       blockee: this.props.action.source,
       blocker: this.props.name,
-      isBlocking: true,
+      isBlocking: true as const,
     };
     console.log(res);
     this.props.socket.emit("g-blockDecision", res);
     this.props.doneBlockVote();
   };
 
-  pass = () => {
-    const res = {
-      action: this.props.action,
-      isBlocking: false,
-    };
-    console.log(res);
-    this.props.socket.emit("g-blockDecision", res);
-    this.props.doneBlockVote();
-  };
-
-  pickClaim = (block) => {
+  pickClaim = () => {
     this.props.closeOtherVotes("block");
-    this.setState({ decision: block });
     this.setState({ isPickingClaim: true });
   };
 
@@ -87,20 +69,20 @@ export default class BlockDecision extends Component {
             <p>
               <b>{this.props.action.source}</b> está tentando usar ajuda externa
             </p>
-            <button onClick={() => this.block("block_foreign_aid")}>
+            <button onClick={() => this.block("block_foreign_aid", "duke")}>
               Bloquear (Duke)
             </button>
           </>
         );
       } else if (this.props.action.action === "steal") {
         control = (
-          <button onClick={() => this.pickClaim("block_steal")}>
+          <button onClick={() => this.pickClaim()}>
             Bloquear Capitão/Embaixador
           </button>
         );
       } else if (this.props.action.action === "assassinate") {
         control = (
-          <button onClick={() => this.block("block_assassinate")}>
+          <button onClick={() => this.block("block_assassinate", "contessa")}>
             Bloquear (Condessa)
           </button>
         );
@@ -109,10 +91,10 @@ export default class BlockDecision extends Component {
       pickClaim = (
         <>
           <p>Para bloquear o roubo, você reivindica embaixador ou capitão?</p>
-          <button onClick={() => this.block(this.state.decision, "ambassador")}>
+          <button onClick={() => this.block("block_steal", "ambassador")}>
             Embaixador
           </button>
-          <button onClick={() => this.block(this.state.decision, "captain")}>
+          <button onClick={() => this.block("block_steal", "captain")}>
             Capitão
           </button>
         </>
@@ -123,7 +105,6 @@ export default class BlockDecision extends Component {
       <>
         {control}
         {pickClaim}
-        {/* <button onClick={() => this.pass()}>Pass</button> */}
       </>
     );
   }

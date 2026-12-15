@@ -1,9 +1,13 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import ReactModal from "react-modal";
 import CheatSheet from "../assets/cards.png";
 
-export default class CheatSheetModal extends Component {
-  constructor(props) {
+interface CheatSheetModalState {
+  showCheatSheetModal: boolean;
+}
+
+export default class CheatSheetModal extends Component<{}, CheatSheetModalState> {
+  constructor(props: {}) {
     super(props);
 
     this.state = {
@@ -79,13 +83,13 @@ export default class CheatSheetModal extends Component {
                   <g
                     id="Ellipse_1"
                     data-name="Ellipse 1"
-                    class="cls-5"
+                    className="cls-5"
                     transform="translate(39 377)"
                   >
-                    <circle class="cls-7" cx="10.5" cy="10.5" r="10.5" />
-                    <circle class="cls-8" cx="10.5" cy="10.5" r="10" />
+                    <circle className="cls-7" cx="10.5" cy="10.5" r="10.5" />
+                    <circle className="cls-8" cx="10.5" cy="10.5" r="10" />
                   </g>
-                  <text id="x" class="cls-6" transform="translate(46 391)">
+                  <text id="x" className="cls-6" transform="translate(46 391)">
                     <tspan x="0" y="0">
                       x
                     </tspan>

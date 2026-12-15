@@ -1,4 +1,6 @@
-export const influencesBR = {
+import type { ActionName, CounterActionName, Influence } from "../types";
+
+export const influencesBR: Record<Influence, string> = {
   duke: "Duque",
   captain: "Capitão",
   assassin: "Assassino",
@@ -6,7 +8,9 @@ export const influencesBR = {
   ambassador: "Embaixador",
 };
 
-export const actionsBR = {
+export const actionsBR: Record<ActionName | CounterActionName, string> = {
+  income: "Renda",
+  coup: "Golpe",
   tax: "Taxar",
   steal: "Roubar",
   exchange: "Trocar",

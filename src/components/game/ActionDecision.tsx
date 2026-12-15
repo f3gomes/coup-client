@@ -1,23 +1,40 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import "./CoupStyles.css";
 import money from "../../assets/sounds/money.mp3";
+import type { ActionName, GameSocket, Player } from "../../types";
 
-let audio = new Audio(money);
+const audio = new Audio(money);
 
-export default class ActionDecision extends Component {
-  constructor(props) {
+interface ActionDecisionProps {
+  name: string;
+  money: number;
+  players: Player[];
+  socket: GameSocket;
+  deductCoins: (amount: number) => void;
+  doneAction: () => void;
+}
+
+interface ActionDecisionState {
+  isPickingTarget: boolean;
+  targetAction: ActionName | null;
+  actionError: string;
+}
+
+export default class ActionDecision extends Component<
+  ActionDecisionProps,
+  ActionDecisionState
+> {
+  constructor(props: ActionDecisionProps) {
     super(props);
 
     this.state = {
-      isDecisionMade: false,
-      decision: "",
       isPickingTarget: false,
-      targetAction: "",
+      targetAction: null,
       actionError: "",
     };
   }
 
-  chooseAction = (action, target = null) => {
+  chooseAction = (action: ActionName, target: string | null = null) => {
     if (action === "income") {
       audio.play();
     }
@@ -35,7 +52,7 @@ export default class ActionDecision extends Component {
     this.props.doneAction();
   };
 
-  deductCoins = (action) => {
+  deductCoins = (action: "assassinate" | "coup") => {
     console.log(this.props.money, action);
     if (action === "assassinate") {
       if (this.props.money >= 3) {
@@ -54,16 +71,16 @@ export default class ActionDecision extends Component {
     }
   };
 
-  pickingTarget = (action) => {
+  pickingTarget = (action: ActionName) => {
     this.setState({
       isPickingTarget: true,
       targetAction: action,
       actionError: "",
     });
-    this.setState({ targetAction: action });
   };
 
-  pickTarget = (target) => {
+  pickTarget = (target: string) => {
+    if (!this.state.targetAction) return;
     this.chooseAction(this.state.targetAction, target);
   };
 

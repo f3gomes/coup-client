@@ -1,4 +1,6 @@
-import React, { Component } from "react";
+import { Component, Fragment } from "react";
+import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
 import ActionDecision from "./ActionDecision";
 import ChallengeDecision from "./ChallengeDecision";
 import BlockChallengeDecision from "./BlockChallengeDecision";
@@ -19,19 +21,53 @@ import assassin from "../../assets/cards/assassin.png";
 import contessa from "../../assets/cards/contessa.png";
 import ambassador from "../../assets/cards/ambassador.png";
 
+import { influencesBR } from "../../utils/translate";
+import type {
+  Action,
+  BlockChallenge,
+  GameSocket,
+  Influence,
+  Player,
+  RevealRequest,
+  VoteType,
+} from "../../types";
+
 import "./CoupStyles.css";
 
-export default class Coup extends Component {
-  constructor(props) {
-    super(props);
+interface CoupProps {
+  name: string;
+  socket: GameSocket;
+}
 
-    this.state = {
-      revealInfluences: false,
-    };
+interface CoupState {
+  revealInfluences: boolean;
+  action: Action | null;
+  blockChallengeRes: BlockChallenge | null;
+  players: Player[];
+  playerIndex: number | null;
+  currentPlayer: string;
+  isChooseAction: boolean;
+  revealingRes: RevealRequest | null;
+  blockingAction: Action | null;
+  isChoosingInfluence: boolean;
+  exchangeInfluence: Influence[] | null;
+  winner: string | null;
+  playAgain: ReactNode;
+  logs: ReactNode[];
+  isDead: boolean;
+  disconnected: boolean;
+}
+
+export default class Coup extends Component<CoupProps, CoupState> {
+  playAgainButton: ReactNode;
+
+  constructor(props: CoupProps) {
+    super(props);
 
     this.toggleReveal = this.toggleReveal.bind(this);
 
     this.state = {
+      revealInfluences: false,
       action: null,
       blockChallengeRes: null,
       players: [],
@@ -42,17 +78,15 @@ export default class Coup extends Component {
       blockingAction: null,
       isChoosingInfluence: false,
       exchangeInfluence: null,
-      error: "",
       winner: "",
       playAgain: null,
       logs: [],
       isDead: false,
-      waiting: true,
       disconnected: false,
     };
 
-    let audio = new Audio(victory);
-    let audioStart = new Audio(start);
+    const audio = new Audio(victory);
+    const audioStart = new Audio(start);
 
     const bind = this;
 
@@ -69,7 +103,7 @@ export default class Coup extends Component {
       </>
     );
 
-    this.props.socket.on("disconnect", (reason) => {
+    this.props.socket.on("disconnect", () => {
       this.setState({ disconnected: true });
     });
 
@@ -80,26 +114,22 @@ export default class Coup extends Component {
       audio.play();
     });
 
-    this.props.socket.on("g-updatePlayers", (players) => {
-      bind.setState({ playAgain: null });
-      bind.setState({ winner: null });
-      players = players.filter((x) => !x.isDead);
+    this.props.socket.on("g-updatePlayers", (allPlayers) => {
+      const players = allPlayers.filter((x) => !x.isDead);
+      const index = players.findIndex((x) => x.name === this.props.name);
+      const isDead = index === -1;
 
-      let playerIndex = null;
-      for (let i = 0; i < players.length; i++) {
-        if (players[i].name === this.props.name) {
-          playerIndex = i;
-          break;
-        }
-      }
-
-      if (playerIndex == null) {
-        this.setState({ isDead: true });
-      } else {
-        this.setState({ isDead: false });
-      }
-
-      bind.setState({ playerIndex, players });
+      // The handlers of the next events read players and isDead from the
+      // state, so it cannot be left for a later batch
+      flushSync(() =>
+        bind.setState({
+          playAgain: null,
+          winner: null,
+          isDead,
+          playerIndex: isDead ? null : index,
+          players,
+        })
+      );
     });
 
     this.props.socket.on("g-updateCurrentPlayer", (currentPlayer) => {
@@ -107,35 +137,28 @@ export default class Coup extends Component {
     });
 
     this.props.socket.on("g-addLog", (log) => {
-      let splitLog = log.split(" ");
-      let coloredLog = [];
-
-      coloredLog = splitLog.map((item, index) => {
-        let found = null;
-        bind.state.players.forEach((player) => {
-          if (item === player.name) {
-            found = (
-              <b key={index} style={{ color: player.color }}>
-                {player.name}{" "}
-              </b>
-            );
-          }
-        });
-        if (found) {
-          return found;
+      const coloredLog = log.split(" ").map((item, index) => {
+        const player = bind.state.players.find((x) => x.name === item);
+        if (player) {
+          return (
+            <b key={index} style={{ color: player.color }}>
+              {player.name}{" "}
+            </b>
+          );
         }
-        return <>{item + " "}</>;
+        return <Fragment key={index}>{item + " "}</Fragment>;
       });
 
-      bind.state.logs = [...bind.state.logs, coloredLog];
-      bind.setState({ logs: bind.state.logs });
+      bind.setState((prevState) => ({ logs: [...prevState.logs, coloredLog] }));
     });
     this.props.socket.on("g-chooseAction", () => {
       bind.setState({ isChooseAction: true });
     });
 
     this.props.socket.on("g-openExchange", (drawTwo) => {
-      let influences = [
+      if (bind.state.playerIndex === null) return;
+
+      const influences = [
         ...bind.state.players[bind.state.playerIndex].influences,
         ...drawTwo,
       ];
@@ -197,8 +220,8 @@ export default class Coup extends Component {
     }));
   }
 
-  deductCoins = (amount) => {
-    let res = {
+  deductCoins = (amount: number) => {
+    const res = {
       source: this.props.name,
       amount: amount,
     };
@@ -217,7 +240,7 @@ export default class Coup extends Component {
     this.setState({ blockingAction: null }); //block
   };
 
-  closeOtherVotes = (voteType) => {
+  closeOtherVotes = (voteType: VoteType) => {
     if (voteType === "challenge") {
       this.setState({ blockChallengeRes: null }); //challenge a block
       this.setState({ blockingAction: null }); //block
@@ -243,40 +266,40 @@ export default class Coup extends Component {
   };
 
   pass = () => {
-    let audioMoney = new Audio(money);
+    const audioMoney = new Audio(money);
     if (this.state.action != null) {
       //challengeDecision
-      let res = {
-        isChallenging: false,
+      const res = {
+        isChallenging: false as const,
         action: this.state.action,
       };
-      let act = res.action.action;
+      const act = res.action.action;
       if (act === "steal" || act === "tax") {
         audioMoney.play();
       }
       this.props.socket.emit("g-challengeDecision", res);
     } else if (this.state.blockChallengeRes != null) {
       //BlockChallengeDecision
-      let res = {
-        isChallenging: false,
+      const res = {
+        isChallenging: false as const,
       };
       this.props.socket.emit("g-blockChallengeDecision", res);
     } else if (this.state.blockingAction !== null) {
-      let act = this.state.blockingAction.action;
+      const act = this.state.blockingAction.action;
       if (act === "foreign_aid") {
         audioMoney.play();
       }
       //BlockDecision
       const res = {
         action: this.state.blockingAction,
-        isBlocking: false,
+        isBlocking: false as const,
       };
       this.props.socket.emit("g-blockDecision", res);
     }
     this.doneChallengeBlockingVote();
   };
 
-  influenceColorMap = {
+  influenceColorMap: Record<Influence, string> = {
     duke: "#D55DC7",
     captain: "#80C6E5",
     assassin: "#2B2B2B",
@@ -284,15 +307,7 @@ export default class Coup extends Component {
     ambassador: "#B4CA1F",
   };
 
-  influencesBR = {
-    duke: "Duque",
-    captain: "Capitão",
-    assassin: "Assassino",
-    contessa: "Condessa",
-    ambassador: "Embaixador",
-  };
-
-  influencesImg = {
+  influencesImg: Record<Influence, string> = {
     duke: duke,
     captain: captain,
     assassin: assassin,
@@ -314,7 +329,6 @@ export default class Coup extends Component {
     let pass = null;
     let coins = null;
     let exchangeInfluences = null;
-    let playAgain = null;
     let isWaiting = true;
     let waiting = null;
 
@@ -461,7 +475,7 @@ export default class Coup extends Component {
                           }}
                         ></span>
                         <br></br>
-                        <h3>{this.influencesBR[influence]}</h3>
+                        <h3>{influencesBR[influence]}</h3>
                       </>
                     ) : (
                       <div className="InfluenceUnitContainerHide">
@@ -522,7 +536,6 @@ export default class Coup extends Component {
           {blockChallengeDecision}
           {blockDecision}
           {pass}
-          {playAgain}
         </div>
         <b>{this.state.winner}</b>
         {this.state.playAgain}

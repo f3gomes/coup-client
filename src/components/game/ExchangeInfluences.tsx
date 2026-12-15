@@ -1,9 +1,26 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import { influencesBR } from "../../utils/translate";
 import shuffle from "../../assets/sounds/shuffle.mp3";
+import type { GameSocket, Influence } from "../../types";
 
-export default class ExchangeInfluences extends Component {
-  constructor(props) {
+interface ExchangeInfluencesProps {
+  name: string;
+  influences: Influence[];
+  socket: GameSocket;
+  doneExchangeInfluence: () => void;
+}
+
+interface ExchangeInfluencesState {
+  influences: Influence[];
+  keep: Influence[];
+  totalInf: number;
+}
+
+export default class ExchangeInfluences extends Component<
+  ExchangeInfluencesProps,
+  ExchangeInfluencesState
+> {
+  constructor(props: ExchangeInfluencesProps) {
     super(props);
     this.state = {
       influences: props.influences,
@@ -12,20 +29,18 @@ export default class ExchangeInfluences extends Component {
     };
   }
 
-  selectInfluence = (index) => {
-    let audio = new Audio(shuffle);
+  selectInfluence = (index: number) => {
+    const audio = new Audio(shuffle);
     audio.play();
     // res.revealedCard, prevaction, counterAction, challengee, challenger, isBlock
-    this.state.keep.push(this.state.influences.splice(index, 1)[0]);
-    this.setState({
-      influences: this.state.influences,
-      putBack: this.state.putBack,
-    });
-    if (this.state.keep.length === this.state.totalInf - 2) {
+    const keep = [...this.state.keep, this.state.influences[index]];
+    const influences = this.state.influences.filter((_, i) => i !== index);
+    this.setState({ influences, keep });
+    if (keep.length === this.state.totalInf - 2) {
       const res = {
         playerName: this.props.name,
-        kept: this.state.keep,
-        putBack: this.state.influences,
+        kept: keep,
+        putBack: influences,
       };
       this.props.socket.emit("g-chooseExchangeDecision", res);
       this.props.doneExchangeInfluence();

@@ -1,14 +1,24 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import { actionsBR, influencesBR } from "../../utils/translate";
+import type { Action, CounterAction, GameSocket, VoteType } from "../../types";
 
-export default class BlockChallengeDecision extends Component {
-  vote = (isChallenging) => {
+interface BlockChallengeDecisionProps {
+  name: string;
+  prevAction: Action;
+  counterAction: CounterAction;
+  socket: GameSocket;
+  closeOtherVotes: (voteType: VoteType) => void;
+  doneBlockChallengeVote: () => void;
+}
+
+export default class BlockChallengeDecision extends Component<BlockChallengeDecisionProps> {
+  challenge = () => {
     this.props.closeOtherVotes("challenge-block");
 
     const res = {
       counterAction: this.props.counterAction,
       prevAction: this.props.prevAction,
-      isChallenging,
+      isChallenging: true as const,
       challengee: this.props.counterAction.source,
       challenger: this.props.name,
     };
@@ -20,15 +30,13 @@ export default class BlockChallengeDecision extends Component {
   render() {
     return (
       <>
-        {console.log("first", this.props.prevAction.action)}
         <p>
           {this.props.counterAction.source} está tentando bloquear{" "}
           <strong>{actionsBR[this.props.prevAction.action]} </strong>
           de {this.props.prevAction.source} como{" "}
           <strong>{influencesBR[this.props.counterAction.claim]}</strong>
         </p>
-        <button onClick={() => this.vote(true)}>Contestar</button>
-        {/* <button onClick={() => this.vote(false)}>Pass</button> */}
+        <button onClick={() => this.challenge()}>Contestar</button>
       </>
     );
   }

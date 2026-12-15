@@ -1,6 +1,13 @@
-import React, { Component } from "react";
+import { Component, createRef } from "react";
+import type { ReactNode } from "react";
 
-export default class EventLog extends Component {
+interface EventLogProps {
+  logs: ReactNode[];
+}
+
+export default class EventLog extends Component<EventLogProps> {
+  messagesEnd = createRef<HTMLDivElement>();
+
   render() {
     return (
       <div
@@ -21,9 +28,7 @@ export default class EventLog extends Component {
           })}
           <div
             style={{ float: "left", clear: "both" }}
-            ref={(el) => {
-              this.messagesEnd = el;
-            }}
+            ref={this.messagesEnd}
           ></div>
         </div>
       </div>
@@ -31,7 +36,7 @@ export default class EventLog extends Component {
   }
 
   scrollToBottom = () => {
-    this.messagesEnd.scrollIntoView({ behavior: "smooth" });
+    this.messagesEnd.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   componentDidMount() {

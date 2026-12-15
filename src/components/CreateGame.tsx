@@ -1,15 +1,34 @@
-import React, { Component } from "react";
+import { Component } from "react";
+import { flushSync } from "react-dom";
+import axios from "axios";
 import { ReactSortable } from "react-sortablejs";
-import io from "socket.io-client";
+import { io } from "socket.io-client";
 import Coup from "./game/Coup";
 import start from "../assets/sounds/start.mp3";
+import type { GameSocket, PartyMember } from "../types";
 
-const axios = require("axios");
-const baseUrl = process.env.REACT_APP_BACKEND_URL;
-let audio = new Audio(start);
+const baseUrl = import.meta.env.REACT_APP_BACKEND_URL;
+const audio = new Audio(start);
 
-export default class CreateGame extends Component {
-  constructor(props) {
+/** Lobby member with the id that react-sortablejs requires. */
+type SortablePlayer = PartyMember & { id: string };
+
+interface CreateGameState {
+  name: string;
+  roomCode: string;
+  copied: boolean;
+  isInRoom: boolean;
+  isLoading: boolean;
+  players: SortablePlayer[];
+  isError: boolean;
+  isGameStarted: boolean;
+  errorMsg: string;
+  canStart: boolean;
+  socket: GameSocket | null;
+}
+
+export default class CreateGame extends Component<{}, CreateGameState> {
+  constructor(props: {}) {
     super(props);
 
     this.state = {
@@ -27,13 +46,13 @@ export default class CreateGame extends Component {
     };
   }
 
-  onNameChange = (name) => {
+  onNameChange = (name: string) => {
     this.setState({ name });
   };
 
-  joinParty = () => {
+  joinParty = (roomCode: string) => {
     const bind = this;
-    const socket = io(`${baseUrl}/${this.state.roomCode}`);
+    const socket: GameSocket = io(`${baseUrl}/${roomCode}`);
     this.setState({ socket });
     console.log("socket created");
     socket.emit("setName", this.state.name);
@@ -57,7 +76,9 @@ export default class CreateGame extends Component {
 
     socket.on("partyUpdate", (players) => {
       console.log(players);
-      this.setState({ players });
+      this.setState({
+        players: players.map((x) => ({ ...x, id: x.socketID })),
+      });
       if (
         players.length >= 2 &&
         players.map((x) => x.isReady).filter((x) => x === true).length ===
@@ -70,7 +91,7 @@ export default class CreateGame extends Component {
       }
     });
 
-    socket.on("disconnected", function () {
+    socket.on("disconnect", function () {
       console.log("You've lost connection with the server");
     });
   };
@@ -87,11 +108,11 @@ export default class CreateGame extends Component {
     this.setState({ isLoading: true });
     const bind = this;
     axios
-      .get(`${baseUrl}/createNamespace`)
+      .get<{ namespace: string }>(`${baseUrl}/createNamespace`)
       .then(function (res) {
         console.log(res);
         bind.setState({ roomCode: res.data.namespace, errorMsg: "" });
-        bind.joinParty();
+        bind.joinParty(res.data.namespace);
       })
       .catch(function (err) {
         //TODO  handle error
@@ -105,16 +126,28 @@ export default class CreateGame extends Component {
   };
 
   startGame = () => {
-    audio.play();
-    this.state.socket.emit("startGameSignal", this.state.players);
+    const { socket, players } = this.state;
+    if (!socket) return;
 
-    this.state.socket.on("startGame", () => {
-      this.setState({ isGameStarted: true });
+    audio.play();
+    socket.emit(
+      "startGameSignal",
+      players.map(({ name, socketID, isReady }) => ({
+        name,
+        socketID,
+        isReady,
+      }))
+    );
+
+    // The first game events come right after this one, so Coup has to be
+    // mounted (and listening) before this handler returns
+    socket.on("startGame", () => {
+      flushSync(() => this.setState({ isGameStarted: true }));
     });
   };
 
   copyCode = () => {
-    var dummy = document.createElement("textarea");
+    const dummy = document.createElement("textarea");
     document.body.appendChild(dummy);
     dummy.value = this.state.roomCode;
     dummy.select();
@@ -124,7 +157,7 @@ export default class CreateGame extends Component {
   };
 
   render() {
-    if (this.state.isGameStarted) {
+    if (this.state.isGameStarted && this.state.socket) {
       return <Coup name={this.state.name} socket={this.state.socket}></Coup>;
     }
 
@@ -132,7 +165,6 @@ export default class CreateGame extends Component {
     let roomCode = null;
     let startGame = null;
     let createButton = null;
-    let youCanSort = null;
 
     if (!this.state.isInRoom) {
       createButton = (
@@ -205,7 +237,6 @@ export default class CreateGame extends Component {
         {createButton}
         {error}
         {roomCode}
-        {youCanSort}
         <div className="readyUnitContainer">
           <ReactSortable
             list={this.state.players}

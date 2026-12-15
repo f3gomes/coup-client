@@ -1,16 +1,21 @@
-import React, { Component } from "react";
+import { Component } from "react";
+import type { Action, ActionName, GameSocket, VoteType } from "../../types";
 
-export default class ChallengeDecision extends Component {
-  // constructor(props) {
-  //     super(props)
-  // }
+interface ChallengeDecisionProps {
+  name: string;
+  action: Action;
+  socket: GameSocket;
+  closeOtherVotes: (voteType: VoteType) => void;
+  doneChallengeVote: () => void;
+}
 
-  vote = (isChallenging) => {
+export default class ChallengeDecision extends Component<ChallengeDecisionProps> {
+  challenge = () => {
     this.props.closeOtherVotes("challenge");
 
     const res = {
       action: this.props.action,
-      isChallenging,
+      isChallenging: true as const,
       challengee: this.props.action.source,
       challenger: this.props.name,
     };
@@ -19,7 +24,11 @@ export default class ChallengeDecision extends Component {
     this.props.doneChallengeVote();
   };
 
-  challengeText = (action, source, target) => {
+  challengeText = (
+    action: ActionName,
+    source: string,
+    target?: string | null
+  ) => {
     if (action === "steal") {
       return (
         <p>
@@ -45,6 +54,7 @@ export default class ChallengeDecision extends Component {
         </p>
       );
     }
+    return null;
   };
 
   render() {
@@ -55,8 +65,7 @@ export default class ChallengeDecision extends Component {
           this.props.action.source,
           this.props.action.target
         )}
-        <button onClick={() => this.vote(true)}>Contestar</button>
-        {/* <button onClick={() => this.vote(false)}>Pass</button> */}
+        <button onClick={() => this.challenge()}>Contestar</button>
       </>
     );
   }

@@ -1,12 +1,27 @@
-import React, { Component } from "react";
-import io from "socket.io-client";
+import { Component } from "react";
+import { flushSync } from "react-dom";
+import axios from "axios";
+import { io } from "socket.io-client";
 import Coup from "./game/Coup";
+import type { GameSocket, PartyMember } from "../types";
 
-const axios = require("axios");
-const baseUrl = process.env.REACT_APP_BACKEND_URL;
+const baseUrl = import.meta.env.REACT_APP_BACKEND_URL;
 
-export default class JoinGame extends Component {
-  constructor(props) {
+interface JoinGameState {
+  name: string;
+  roomCode: string;
+  players: PartyMember[];
+  isInRoom: boolean;
+  isReady: boolean;
+  isLoading: boolean;
+  isError: boolean;
+  isGameStarted: boolean;
+  errorMsg: string;
+  socket: GameSocket | null;
+}
+
+export default class JoinGame extends Component<{}, JoinGameState> {
+  constructor(props: {}) {
     super(props);
 
     this.state = {
@@ -23,17 +38,17 @@ export default class JoinGame extends Component {
     };
   }
 
-  onNameChange = (name) => {
+  onNameChange = (name: string) => {
     this.setState({ name });
   };
 
-  onCodeChange = (roomCode) => {
+  onCodeChange = (roomCode: string) => {
     this.setState({ roomCode });
   };
 
   joinParty = () => {
     const bind = this;
-    const socket = io(`${baseUrl}/${this.state.roomCode}`);
+    const socket: GameSocket = io(`${baseUrl}/${this.state.roomCode}`);
     this.setState({ socket });
     console.log("socket created");
     socket.emit("setName", this.state.name);
@@ -55,25 +70,17 @@ export default class JoinGame extends Component {
     });
 
     socket.on("startGame", () => {
-      this.setState({ isGameStarted: true });
+      // The first game events come right after this one, so Coup has to be
+      // mounted (and listening) before this handler returns
+      flushSync(() => this.setState({ isGameStarted: true }));
     });
 
     socket.on("partyUpdate", (players) => {
       console.log(players);
       this.setState({ players });
-      if (
-        players.length >= 3 &&
-        players.map((x) => x.isReady).filter((x) => x === true).length ===
-          players.length
-      ) {
-        //TODO CHANGE 2 BACK TO 3
-        this.setState({ canStart: true });
-      } else {
-        this.setState({ canStart: false });
-      }
     });
 
-    socket.on("disconnected", function () {
+    socket.on("disconnect", function () {
       console.log("You've lost connection with the server");
     });
   };
@@ -101,7 +108,7 @@ export default class JoinGame extends Component {
     this.setState({ isLoading: true });
     const bind = this;
     axios
-      .get(`${baseUrl}/exists/${this.state.roomCode}`)
+      .get<{ exists: boolean }>(`${baseUrl}/exists/${this.state.roomCode}`)
       .then(function (res) {
         console.log(res);
         if (res.data.exists) {
@@ -131,14 +138,17 @@ export default class JoinGame extends Component {
   };
 
   reportReady = () => {
-    this.state.socket.emit("setReady", true);
-    this.state.socket.on("readyConfirm", () => {
+    const { socket } = this.state;
+    if (!socket) return;
+
+    socket.emit("setReady", true);
+    socket.on("readyConfirm", () => {
       this.setState({ isReady: true });
     });
   };
 
   render() {
-    if (this.state.isGameStarted) {
+    if (this.state.isGameStarted && this.state.socket) {
       return <Coup name={this.state.name} socket={this.state.socket}></Coup>;
     }
     let error = null;

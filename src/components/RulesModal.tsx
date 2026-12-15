@@ -1,8 +1,16 @@
-import React, { Component } from "react";
+import { Component } from "react";
 import ReactModal from "react-modal";
 
-export default class RulesModal extends Component {
-  constructor(props) {
+interface RulesModalProps {
+  home?: boolean;
+}
+
+interface RulesModalState {
+  showRulesModal: boolean;
+}
+
+export default class RulesModal extends Component<RulesModalProps, RulesModalState> {
+  constructor(props: RulesModalProps) {
     super(props);
 
     this.state = {
