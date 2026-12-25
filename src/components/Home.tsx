@@ -59,24 +59,12 @@ export default function Home() {
         <span>
           Feito por{" "}
           <a
-            href="https://github.com/cheneth"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ethan Chen
-          </a>
-        </span>
-        <span>
-          Traduzido por{" "}
-          <a
-            className="strike"
-            href="https://github.com/fomes"
+            href="https://github.com/f3gomes"
             target="_blank"
             rel="noopener noreferrer"
           >
             Felipe Gomes
           </a>
-          <b> Google Tradutor</b>
         </span>
         <span>Beta v1.9</span>
       </footer>
