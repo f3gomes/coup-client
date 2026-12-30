@@ -98,10 +98,16 @@ export default class Coup extends Component<CoupProps, CoupState> {
     );
 
     this.props.socket.on("disconnect", () => {
+      // The server has already taken this player out of the game, so there is
+      // nothing to reconnect to
+      this.props.socket.disconnect();
+      this.closeDecisions();
       this.setState({ disconnected: true });
     });
 
     this.props.socket.on("g-gameOver", (winner) => {
+      // The game may end in the middle of a decision, when the others leave
+      this.closeDecisions();
       bind.setState({ winner: `${winner} venceu!` });
       bind.setState({ playAgain: bind.playAgainButton });
 
@@ -224,6 +230,19 @@ export default class Coup extends Component<CoupProps, CoupState> {
       | Pick<CoupState, "blockingAction">
   ) => {
     flushSync(() => this.setState(vote as CoupState));
+  };
+
+  /** Closes every decision that was waiting for this player. */
+  closeDecisions = () => {
+    this.setState({
+      isChooseAction: false,
+      revealingRes: null,
+      isChoosingInfluence: false,
+      exchangeInfluence: null,
+      action: null,
+      blockChallengeRes: null,
+      blockingAction: null,
+    });
   };
 
   toggleReveal() {
