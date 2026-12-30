@@ -167,9 +167,9 @@ export default class Coup extends Component<CoupProps, CoupState> {
         return;
       }
       if (action.source !== bind.props.name) {
-        bind.setState({ action });
+        bind.setVote({ action });
       } else {
-        bind.setState({ action: null });
+        bind.setVote({ action: null });
       }
     });
 
@@ -178,9 +178,9 @@ export default class Coup extends Component<CoupProps, CoupState> {
         return;
       }
       if (blockChallengeRes.counterAction.source !== bind.props.name) {
-        bind.setState({ blockChallengeRes });
+        bind.setVote({ blockChallengeRes });
       } else {
-        bind.setState({ blockChallengeRes: null });
+        bind.setVote({ blockChallengeRes: null });
       }
     });
 
@@ -189,9 +189,9 @@ export default class Coup extends Component<CoupProps, CoupState> {
         return;
       }
       if (action.source !== bind.props.name) {
-        bind.setState({ blockingAction: action });
+        bind.setVote({ blockingAction: action });
       } else {
-        bind.setState({ blockingAction: null });
+        bind.setVote({ blockingAction: null });
       }
     });
 
@@ -202,15 +202,29 @@ export default class Coup extends Component<CoupProps, CoupState> {
       bind.setState({ isChoosingInfluence: true });
     });
     this.props.socket.on("g-closeChallenge", () => {
-      bind.setState({ action: null });
+      bind.setVote({ action: null });
     });
     this.props.socket.on("g-closeBlock", () => {
-      bind.setState({ blockingAction: null });
+      bind.setVote({ blockingAction: null });
     });
     this.props.socket.on("g-closeBlockChallenge", () => {
-      bind.setState({ blockChallengeRes: null });
+      bind.setVote({ blockChallengeRes: null });
     });
   }
+
+  /**
+   * Applies what the server says about the votes right away. If it were left
+   * for a later batch, a click in the meantime would answer the previous vote
+   * and close the new one, and the server would wait for this player forever.
+   */
+  setVote = (
+    vote:
+      | Pick<CoupState, "action">
+      | Pick<CoupState, "blockChallengeRes">
+      | Pick<CoupState, "blockingAction">
+  ) => {
+    flushSync(() => this.setState(vote as CoupState));
+  };
 
   toggleReveal() {
     this.setState((prevState) => ({
