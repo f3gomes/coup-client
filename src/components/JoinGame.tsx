@@ -89,6 +89,19 @@ export default class JoinGame extends Component<{}, JoinGameState> {
       flushSync(() => this.setState({ isGameStarted: true }));
     });
 
+    // Only sent before the game starts: without the leader the room is closed
+    socket.on("leaderDisconnect", () => {
+      socket.disconnect();
+      this.setState({
+        isInRoom: false,
+        isReady: false,
+        isLoading: false,
+        players: [],
+        errorMsg: "O líder saiu e a sala foi fechada. Entre em outra.",
+        isError: true,
+      });
+    });
+
     socket.on("partyUpdate", (players) => {
       console.log(players);
       this.setState({ players });

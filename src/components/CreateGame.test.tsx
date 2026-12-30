@@ -76,6 +76,21 @@ test("lets the leader create another room when it has expired", async () => {
   expect(screen.getByRole("button", { name: "Criar" })).toBeEnabled();
 });
 
+test("goes back to the join form when the leader leaves the lobby", async () => {
+  render(<JoinGame />, { wrapper: MemoryRouter });
+  await userEvent.type(screen.getByPlaceholderText("Nick"), "Bia");
+  await userEvent.type(screen.getByPlaceholderText("Sala"), "ABC123");
+  await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+  receive("joinSuccess");
+  receive("partyUpdate", ["Ana", "Bia"].map(member));
+
+  receive("leaderDisconnect", "leader_disconnected");
+  expect(screen.getByText(/O líder saiu/)).toBeInTheDocument();
+  expect(screen.queryByText(/Ana/)).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled();
+  expect(socket.disconnect).toHaveBeenCalled();
+});
+
 test("unlocks the join form when the room no longer exists", async () => {
   render(<JoinGame />, { wrapper: MemoryRouter });
   await userEvent.type(screen.getByPlaceholderText("Nick"), "Bia");

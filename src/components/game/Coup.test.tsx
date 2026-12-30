@@ -82,3 +82,14 @@ test("does not come back to the game after losing the connection", () => {
   expect(disconnect).toHaveBeenCalled();
   expect(screen.getByText("Você foi desconectado!")).toBeVisible();
 });
+
+test("shows how many cards the others have without knowing them", () => {
+  act(() =>
+    handlers["g-updatePlayers"]([
+      { ...player("Ana"), influences: [null] },
+      player("Caio"),
+    ])
+  );
+  expect(screen.getByRole("img", { name: "Cartas: 1" })).toBeVisible();
+  expect(screen.getByRole("img", { name: "Cartas: 2" })).toBeVisible();
+});

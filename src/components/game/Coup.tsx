@@ -163,7 +163,7 @@ export default class Coup extends Component<CoupProps, CoupState> {
       if (bind.state.playerIndex === null) return;
 
       const influences = [
-        ...bind.state.players[bind.state.playerIndex].influences,
+        ...bind.getHand(),
         ...drawTwo,
       ];
       bind.setState({ exchangeInfluence: influences });
@@ -230,6 +230,12 @@ export default class Coup extends Component<CoupProps, CoupState> {
       | Pick<CoupState, "blockingAction">
   ) => {
     flushSync(() => this.setState(vote as CoupState));
+  };
+
+  /** This player's own cards. */
+  getHand = (): Influence[] => {
+    const player = this.state.players.find((x) => x.name === this.props.name);
+    return (player?.influences ?? []).filter((x) => x !== null);
   };
 
   /** Closes every decision that was waiting for this player. */
@@ -381,10 +387,7 @@ export default class Coup extends Component<CoupProps, CoupState> {
           name={this.props.name}
           socket={this.props.socket}
           res={this.state.revealingRes}
-          influences={
-            this.state.players.filter((x) => x.name === this.props.name)[0]
-              .influences
-          }
+          influences={this.getHand()}
         ></RevealDecision>
       );
     }
@@ -396,10 +399,7 @@ export default class Coup extends Component<CoupProps, CoupState> {
           doneChooseInfluence={this.doneChooseInfluence}
           name={this.props.name}
           socket={this.props.socket}
-          influences={
-            this.state.players.filter((x) => x.name === this.props.name)[0]
-              .influences
-          }
+          influences={this.getHand()}
         ></ChooseInfluence>
       );
     }
@@ -472,7 +472,7 @@ export default class Coup extends Component<CoupProps, CoupState> {
       const player = this.state.players[this.state.playerIndex];
       influences = (
         <div className="card-container">
-          {player.influences.map((influence, index) => (
+          {this.getHand().map((influence, index) => (
             <InfluenceCard
               key={index}
               influence={influence}

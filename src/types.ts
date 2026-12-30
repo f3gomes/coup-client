@@ -34,7 +34,8 @@ export interface PartyMember {
 export interface Player {
   name: string;
   money: number;
-  influences: Influence[];
+  /** The server only sends the player's own cards; the others are null. */
+  influences: (Influence | null)[];
   isDead: boolean;
   color: string;
 }
