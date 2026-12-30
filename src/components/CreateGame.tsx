@@ -29,6 +29,9 @@ interface CreateGameState {
 }
 
 export default class CreateGame extends Component<{}, CreateGameState> {
+  /** True from the start request until the server answers it. */
+  isStarting = false;
+
   constructor(props: {}) {
     super(props);
 
@@ -71,6 +74,20 @@ export default class CreateGame extends Component<{}, CreateGameState> {
       bind.setState({ isLoading: false });
     });
 
+    socket.on("connect_error", (err) => {
+      // While the socket is active it retries by itself; otherwise the server
+      // refused the connection because the room no longer exists
+      if (socket.active) return;
+
+      console.log("connection refused, cause: " + err.message);
+      this.setState({
+        isLoading: false,
+        roomCode: "",
+        errorMsg: "A sala expirou. Crie outra.",
+        isError: true,
+      });
+    });
+
     socket.on("leader", function () {
       console.log("You are the leader");
     });
@@ -90,6 +107,22 @@ export default class CreateGame extends Component<{}, CreateGameState> {
       } else {
         this.setState({ canStart: false });
       }
+
+      // The server answers with the current list when it refuses to start
+      if (this.isStarting) {
+        this.isStarting = false;
+        this.setState({
+          errorMsg: "A lista de jogadores mudou. Confira e inicie novamente.",
+          isError: true,
+        });
+      }
+    });
+
+    // The first game events come right after this one, so Coup has to be
+    // mounted (and listening) before this handler returns
+    socket.on("startGame", () => {
+      this.isStarting = false;
+      flushSync(() => this.setState({ isGameStarted: true }));
     });
 
     socket.on("disconnect", function () {
@@ -131,6 +164,8 @@ export default class CreateGame extends Component<{}, CreateGameState> {
     if (!socket) return;
 
     audio.play();
+    this.isStarting = true;
+    this.setState({ errorMsg: "", isError: false });
     socket.emit(
       "startGameSignal",
       players.map(({ name, socketID, isReady }) => ({
@@ -139,12 +174,6 @@ export default class CreateGame extends Component<{}, CreateGameState> {
         isReady,
       }))
     );
-
-    // The first game events come right after this one, so Coup has to be
-    // mounted (and listening) before this handler returns
-    socket.on("startGame", () => {
-      flushSync(() => this.setState({ isGameStarted: true }));
-    });
   };
 
   copyCode = () => {

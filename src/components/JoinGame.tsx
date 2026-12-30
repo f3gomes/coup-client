@@ -70,6 +70,19 @@ export default class JoinGame extends Component<{}, JoinGameState> {
       socket.disconnect();
     });
 
+    socket.on("connect_error", (err) => {
+      // While the socket is active it retries by itself; otherwise the server
+      // refused the connection because the room no longer exists
+      if (socket.active) return;
+
+      console.log("connection refused, cause: " + err.message);
+      this.setState({
+        isLoading: false,
+        errorMsg: "Código inválido!",
+        isError: true,
+      });
+    });
+
     socket.on("startGame", () => {
       // The first game events come right after this one, so Coup has to be
       // mounted (and listening) before this handler returns
